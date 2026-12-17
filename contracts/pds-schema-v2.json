@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Plan-Do-See Diary Schema",
+  "version": "2.0",
+
+  "description": "Data contract for Plan-Do-See Diary service. Defines the structure of Plan, Execution, and Review data.",
+
+  "definitions": {
+    "Plan": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "plannedDate",
+        "plannedTime"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Unique identifier of plan"
+        },
+
+        "title": {
+          "type": "string",
+          "description": "Plan title"
+        },
+
+        "description": {
+          "type": "string",
+          "description": "Detailed plan description"
+        },
+
+        "plannedDate": {
+          "type": "string",
+          "description": "Scheduled date of plan",
+          "format": "date"
+        },
+
+        "plannedTime": {
+          "type": "integer",
+          "description": "Expected execution time in minutes"
+        },
+
+        "category": {
+          "type": "string",
+          "description": "Plan category"
+        },
+
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        }
+      }
+    },
+
+
+    "Execution": {
+      "type": "object",
+
+      "required": [
+        "id",
+        "planId",
+        "status"
+      ],
+
+      "properties": {
+
+        "id": {
+          "type": "integer",
+          "description": "Unique execution identifier"
+        },
+
+        "planId": {
+          "type": "integer",
+          "description": "Reference to related plan"
+        },
+
+        "executedTime": {
+          "type": "integer",
+          "description": "Actual execution time in minutes"
+        },
+
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "partial",
+            "failed"
+          ],
+          "description": "Execution result status"
+        },
+
+        "memo": {
+          "type": "string",
+          "description": "Execution note"
+        },
+
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        }
+      }
+    },
+
+
+    "Review": {
+
+      "type": "object",
+
+      "required": [
+        "id",
+        "planId",
+        "achievementRate"
+      ],
+
+      "properties": {
+
+        "id": {
+          "type": "integer",
+          "description": "Unique review identifier"
+        },
+
+        "planId": {
+          "type": "integer",
+          "description": "Reference to related plan"
+        },
+
+        "achievementRate": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Achievement percentage"
+        },
+
+        "reflection": {
+          "type": "string",
+          "description": "Personal reflection"
+        },
+
+        "improvement": {
+          "type": "string",
+          "description": "Improvement point for next plan"
+        },
+
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        }
+      }
+    }
+  },
+
+
+  "relationships": {
+
+    "PlanExecution": {
+      "type": "one-to-many",
+      "source": "Plan",
+      "target": "Execution",
+      "foreignKey": "planId"
+    },
+
+    "PlanReview": {
+      "type": "one-to-one",
+      "source": "Plan",
+      "target": "Review",
+      "foreignKey": "planId"
+    }
+  }
+}
