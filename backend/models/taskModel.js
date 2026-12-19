@@ -1,0 +1,278 @@
+import { run, get, all } from "../utils/sqlite.js";
+import { getDatabase } from "../config/database.js";
+
+
+
+/**
+ * CREATE TASK
+ */
+export async function createTask(data) {
+
+
+    const db = getDatabase();
+
+
+
+    const sql = `
+
+        INSERT INTO tasks
+
+        (
+            plan_id,
+            title,
+            description,
+            priority,
+            status,
+            order_no
+        )
+
+        VALUES (?, ?, ?, ?, ?, ?)
+
+    `;
+
+
+
+    const result = await run(
+        db,
+        sql,
+        [
+            data.plan_id,
+            data.title,
+            data.description || "",
+            data.priority || 2,
+            data.status || "TODO",
+            data.order_no || 0
+        ]
+    );
+
+
+
+    return result.id;
+
+}
+
+
+
+
+
+/**
+ * GET TASKS
+ */
+export async function getTasks(filters = {}) {
+
+
+    const db = getDatabase();
+
+
+
+    let sql = `
+
+        SELECT *
+
+        FROM tasks
+
+        WHERE deleted_at IS NULL
+
+    `;
+
+
+
+    const params = [];
+
+
+
+    if(filters.plan_id){
+
+        sql += `
+            AND plan_id = ?
+        `;
+
+        params.push(
+            filters.plan_id
+        );
+
+    }
+
+
+
+    if(filters.status){
+
+        sql += `
+            AND status = ?
+        `;
+
+
+        params.push(
+            filters.status
+        );
+
+    }
+
+
+
+    if(filters.sort === "priority"){
+
+        sql += `
+            ORDER BY priority ASC
+        `;
+
+    }
+    else{
+
+        sql += `
+            ORDER BY created_at DESC
+        `;
+
+    }
+
+
+
+    return await all(
+        db,
+        sql,
+        params
+    );
+
+}
+
+
+
+
+
+/**
+ * GET TASK BY ID
+ */
+export async function getTaskById(id) {
+
+
+    const db = getDatabase();
+
+
+
+    const sql = `
+
+        SELECT *
+
+        FROM tasks
+
+        WHERE id = ?
+
+        AND deleted_at IS NULL
+
+    `;
+
+
+
+    return await get(
+        db,
+        sql,
+        [id]
+    );
+
+}
+
+
+
+
+
+/**
+ * UPDATE TASK
+ */
+export async function updateTask(
+    id,
+    data
+) {
+
+
+    const db = getDatabase();
+
+
+
+    const sql = `
+
+        UPDATE tasks
+
+        SET
+
+            title = COALESCE(?, title),
+
+            description = COALESCE(?, description),
+
+            priority = COALESCE(?, priority),
+
+            status = COALESCE(?, status),
+
+            updated_at = datetime('now')
+
+
+        WHERE id = ?
+
+        AND deleted_at IS NULL
+
+    `;
+
+
+
+    const result = await run(
+        db,
+        sql,
+        [
+            data.title,
+            data.description,
+            data.priority,
+            data.status,
+            id
+        ]
+    );
+
+
+
+    return result.changes;
+
+}
+
+
+
+
+
+/**
+ * DELETE TASK
+ * Soft Delete
+ */
+export async function deleteTask(id) {
+
+
+    const db = getDatabase();
+
+
+
+    const sql = `
+
+        UPDATE tasks
+
+        SET
+
+            deleted_at = datetime('now'),
+
+            updated_at = datetime('now')
+
+
+        WHERE id = ?
+
+        AND deleted_at IS NULL
+
+    `;
+
+
+
+    const result = await run(
+        db,
+        sql,
+        [id]
+    );
+
+
+
+    return result.changes;
+
+}

@@ -1,0 +1,281 @@
+// backend/services/taskService.js
+
+import {
+    createTask,
+    getTasks,
+    getTaskById,
+    updateTask,
+    deleteTask
+} from "../models/taskModel.js";
+
+import {
+    getPlanById
+} from "../models/planModel.js";
+
+
+
+/**
+ * ======================================================
+ * CREATE TASK
+ * ======================================================
+ */
+
+export async function createTaskService(data) {
+
+
+    if (!data.plan_id) {
+
+        throw new Error(
+            "plan_id is required."
+        );
+
+    }
+
+
+    if (!data.title) {
+
+        throw new Error(
+            "Task title is required."
+        );
+
+    }
+
+
+
+    // Plan 존재 확인
+
+    const plan =
+        await getPlanById(
+            data.plan_id
+        );
+
+
+    if (!plan) {
+
+        throw new Error(
+            "Parent Plan not found."
+        );
+
+    }
+
+
+
+    validatePriority(
+        data.priority
+    );
+
+
+    validateStatus(
+        data.status
+    );
+
+
+
+    return await createTask(data);
+
+}
+
+
+
+/**
+ * ======================================================
+ * GET TASKS
+ * ======================================================
+ */
+
+export async function getTasksService(filters) {
+
+
+    return await getTasks(
+        filters
+    );
+
+}
+
+
+
+/**
+ * ======================================================
+ * GET TASK BY ID
+ * ======================================================
+ */
+
+export async function getTaskByIdService(id) {
+
+
+    const task =
+        await getTaskById(id);
+
+
+    if (!task) {
+
+        throw new Error(
+            "Task not found."
+        );
+
+    }
+
+
+    return task;
+
+}
+
+
+
+/**
+ * ======================================================
+ * UPDATE TASK
+ * ======================================================
+ */
+
+export async function updateTaskService(
+    id,
+    data
+) {
+
+
+    const task =
+        await getTaskById(id);
+
+
+    if (!task) {
+
+        throw new Error(
+            "Task not found."
+        );
+
+    }
+
+
+
+    validatePriority(
+        data.priority
+    );
+
+
+    validateStatus(
+        data.status
+    );
+
+
+
+    const result =
+        await updateTask(
+            id,
+            data
+        );
+
+
+    return result;
+
+}
+
+
+
+/**
+ * ======================================================
+ * DELETE TASK
+ * ======================================================
+ */
+
+export async function deleteTaskService(id) {
+
+
+    const task =
+        await getTaskById(id);
+
+
+    if (!task) {
+
+        throw new Error(
+            "Task not found."
+        );
+
+    }
+
+
+    return await deleteTask(id);
+
+}
+
+
+
+/**
+ * ======================================================
+ * Validation
+ * ======================================================
+ */
+
+
+function validatePriority(priority) {
+
+
+    if (
+        priority === undefined ||
+        priority === null
+    ) {
+
+        return;
+
+    }
+
+
+    const allowed = [
+        1,
+        2,
+        3
+    ];
+
+
+    if (
+        !allowed.includes(
+            Number(priority)
+        )
+    ) {
+
+        throw new Error(
+            "Priority must be 1, 2, or 3."
+        );
+
+    }
+
+}
+
+
+
+function validateStatus(status) {
+
+
+    if (
+        status === undefined ||
+        status === null
+    ) {
+
+        return;
+
+    }
+
+
+    const allowed = [
+
+        "TODO",
+
+        "IN_PROGRESS",
+
+        "DONE"
+
+    ];
+
+
+
+    if (
+        !allowed.includes(status)
+    ) {
+
+        throw new Error(
+            "Invalid task status."
+        );
+
+    }
+
+}
