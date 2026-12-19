@@ -176,6 +176,8 @@ export default async function initDatabase(db) {
                 created_at TEXT NOT NULL
                     DEFAULT (datetime('now')),
 
+                deleted_at TEXT DEFAULT NULL,    
+
                 FOREIGN KEY(task_id)
                     REFERENCES tasks(id)
                     ON DELETE CASCADE

@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import planRoutes from "./planRoutes.js";
 import taskRoutes from "./taskRoutes.js";
-
+import executionRoutes from "./executionRoutes.js";
 
 const router = Router();
 
@@ -74,6 +74,14 @@ router.use(
     taskRoutes
 );
 
-
+/**
+ * Execution API
+ *
+ * /api/executions
+ */
+router.use(
+    "/api/executions",
+    executionRoutes
+);
 
 export default router;
