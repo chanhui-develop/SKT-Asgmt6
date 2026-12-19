@@ -215,6 +215,8 @@ export default async function initDatabase(db) {
                 updated_at TEXT NOT NULL
                     DEFAULT (datetime('now')),
 
+                deleted_at TEXT DEFAULT NULL,
+
                 FOREIGN KEY(plan_id)
                     REFERENCES plans(id)
                     ON DELETE CASCADE

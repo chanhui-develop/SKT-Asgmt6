@@ -3,6 +3,7 @@ import { Router } from "express";
 import planRoutes from "./planRoutes.js";
 import taskRoutes from "./taskRoutes.js";
 import executionRoutes from "./executionRoutes.js";
+import reflectionRoutes from "./reflectionRoutes.js";
 
 const router = Router();
 
@@ -82,6 +83,16 @@ router.use(
 router.use(
     "/api/executions",
     executionRoutes
+);
+
+/**
+ * Reflection API
+ *
+ * /api/reflections
+ */
+router.use(
+    "/api/reflections",
+    reflectionRoutes
 );
 
 export default router;
