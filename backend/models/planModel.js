@@ -131,3 +131,95 @@ export async function getPlans() {
     );
 
 }
+/**
+ * Plan 수정
+ */
+export async function updatePlan(id, planData) {
+
+    const {
+        title,
+        description,
+        planned_date,
+        planned_time,
+        category,
+        priority
+    } = planData;
+
+
+    const sql = `
+        UPDATE plans
+
+        SET
+            title = ?,
+            description = ?,
+            planned_date = ?,
+            planned_time = ?,
+            category = ?,
+            priority = ?,
+            updated_at = CURRENT_TIMESTAMP
+
+        WHERE id = ?
+        AND deleted_at IS NULL
+    `;
+
+
+    const result = await run(
+        db,
+        sql,
+        [
+            title,
+            description,
+            planned_date,
+            planned_time,
+            category,
+            priority,
+            id
+        ]
+    );
+
+
+    if (result.changes === 0) {
+
+        return null;
+
+    }
+
+
+    return await getPlanById(id);
+
+}
+
+/**
+ * Plan Soft Delete
+ */
+export async function deletePlan(id) {
+
+    const sql = `
+        UPDATE plans
+
+        SET
+            deleted_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+
+        WHERE id = ?
+        AND deleted_at IS NULL
+    `;
+
+
+    const result = await run(
+        db,
+        sql,
+        [id]
+    );
+
+
+    if (result.changes === 0) {
+
+        return null;
+
+    }
+
+
+    return true;
+
+}

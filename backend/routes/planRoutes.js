@@ -3,7 +3,9 @@ import express from "express";
 import {
     createPlan,
     getPlans,
-    getPlanById
+    getPlanById,
+    updatePlan,
+    deletePlan
 } from "../controllers/planController.js";
 
 
@@ -42,6 +44,22 @@ router.get(
     getPlanById
 );
 
+/**
+ * PUT /api/plans/:id
+ * Plan 수정
+ */
+router.put(
+    "/:id",
+    updatePlan
+);
 
+/**
+ * DELETE /api/plans/:id
+ * Plan Soft Delete
+ */
+router.delete(
+    "/:id",
+    deletePlan
+);
 
 export default router;

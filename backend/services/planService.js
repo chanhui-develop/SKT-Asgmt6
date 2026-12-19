@@ -1,7 +1,9 @@
 import {
     createPlan,
     getPlanById,
-    getPlans
+    getPlans,
+    updatePlan,
+    deletePlan
 } from "../models/planModel.js";
 
 
@@ -94,5 +96,104 @@ export async function getPlanByIdService(id) {
 
 
     return await getPlanById(id);
+
+}
+
+/**
+ * Plan 수정 Service
+ */
+export async function updatePlanService(id, planData) {
+
+    if (!id) {
+
+        throw new Error(
+            "Plan id is required."
+        );
+
+    }
+
+
+    const existingPlan =
+        await getPlanById(id);
+
+
+    if (!existingPlan) {
+
+        throw new Error(
+            "Plan not found."
+        );
+
+    }
+
+
+    const updatedData = {
+
+        title:
+            planData.title ??
+            existingPlan.title,
+
+
+        description:
+            planData.description ??
+            existingPlan.description,
+
+
+        planned_date:
+            planData.planned_date ??
+            existingPlan.planned_date,
+
+
+        planned_time:
+            planData.planned_time ??
+            existingPlan.planned_time,
+
+
+        category:
+            planData.category ??
+            existingPlan.category,
+
+
+        priority:
+            planData.priority ??
+            existingPlan.priority
+
+    };
+
+
+    return await updatePlan(
+        id,
+        updatedData
+    );
+
+}
+
+/**
+ * Plan 삭제 Service
+ */
+export async function deletePlanService(id) {
+
+    if (!id) {
+
+        throw new Error(
+            "Plan id is required."
+        );
+
+    }
+
+
+    const existingPlan =
+        await getPlanById(id);
+
+
+    if (!existingPlan) {
+
+        throw new Error(
+            "Plan not found."
+        );
+
+    }
+
+
+    return await deletePlan(id);
 
 }
