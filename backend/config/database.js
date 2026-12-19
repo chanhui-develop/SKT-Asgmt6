@@ -3,38 +3,61 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 
+import initDatabase from "../database/initDatabase.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const databaseDir = path.join(__dirname, "..", "database");
+const databaseDirectory = path.join(__dirname, "..", "database");
+const databasePath = path.join(databaseDirectory, "pds.sqlite");
 
-if (!fs.existsSync(databaseDir)) {
-    fs.mkdirSync(databaseDir, { recursive: true });
+if (!fs.existsSync(databaseDirectory)) {
+    fs.mkdirSync(databaseDirectory, {
+        recursive: true
+    });
 }
-
-const databasePath = path.join(databaseDir, "pds.sqlite");
 
 let db = null;
 
-export default function connectDatabase() {
+export default async function connectDatabase() {
+
+    if (db) {
+        return db;
+    }
+
     return new Promise((resolve, reject) => {
 
-        db = new sqlite3.Database(databasePath, (error) => {
+        db = new sqlite3.Database(databasePath, async (error) => {
 
             if (error) {
                 return reject(error);
             }
 
-            db.run("PRAGMA foreign_keys = ON;");
+            try {
 
-            console.log("✅ SQLite Connected");
-            console.log(`📁 ${databasePath}`);
+                console.log("====================================");
+                console.log("✅ SQLite Connected");
+                console.log(`📁 ${databasePath}`);
+                console.log("====================================");
 
-            resolve(db);
+                await initDatabase(db);
+
+                resolve(db);
+
+            } catch (initError) {
+
+                db.close();
+
+                db = null;
+
+                reject(initError);
+
+            }
 
         });
 
     });
+
 }
 
 export { db };
