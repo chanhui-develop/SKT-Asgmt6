@@ -4,6 +4,7 @@ import planRoutes from "./planRoutes.js";
 import taskRoutes from "./taskRoutes.js";
 import executionRoutes from "./executionRoutes.js";
 import reflectionRoutes from "./reflectionRoutes.js";
+import exportRoutes from "./exportRoutes.js";
 
 const router = Router();
 
@@ -93,6 +94,16 @@ router.use(
 router.use(
     "/api/reflections",
     reflectionRoutes
+);
+
+/**
+ * Export API
+ *
+ * /api/export
+ */
+router.use(
+    "/api/export",
+    exportRoutes
 );
 
 export default router;

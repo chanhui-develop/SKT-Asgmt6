@@ -180,3 +180,27 @@ export async function deleteExecution(id) {
     return result.changes;
 
 }
+
+/**
+ * Task별 Execution 조회
+ */
+export async function getExecutionsByTaskId(taskId) {
+
+    const db = getDatabase();
+
+    const sql = `
+        SELECT *
+        FROM executions
+        WHERE task_id = ?
+        AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    `;
+
+
+    return await all(
+        db,
+        sql,
+        [taskId]
+    );
+
+}

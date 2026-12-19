@@ -151,3 +151,25 @@ export async function deleteReflection(id) {
     return result.changes;
 
 }
+/**
+ * GET REFLECTION BY PLAN ID
+ */
+export async function getReflectionByPlanId(planId) {
+
+    const db = getDatabase();
+
+    const sql = `
+        SELECT *
+        FROM reflections
+        WHERE plan_id = ?
+        AND deleted_at IS NULL
+    `;
+
+
+    return await get(
+        db,
+        sql,
+        [planId]
+    );
+
+}
