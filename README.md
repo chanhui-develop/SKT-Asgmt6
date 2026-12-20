@@ -166,37 +166,96 @@ Plan
 
 ---
 
-# 6. Installation
+# 6. HOW TO RUN 
 
-powershell에서 원하는 위치(바탕화면)로 이동 후,
-'git clone (페이지 주소).git'해서 폴더 불러오기
+* URL 링크는 UI 확인용입니다.
 
-## Backend
+## 프로젝트 다운로드
 
-이동:
+아래 방법 중 하나로 프로젝트를 내려받을 수 있습니다.
+
+### 방법 1. Git Clone
+
+```bash
+git clone [Repository URL]
+
+방법 2. ZIP 다운로드
+GitHub Repository → Code → Download ZIP 선택 후 압축 해제합니다.
+
+## 1. Backend 실행
+
+터미널을 열고 backend 폴더로 이동합니다.
+
+```bash
 cd backend
+```
 
-패키지 설치:
-npm install or npm.cmd install
+필요한 패키지를 설치합니다.
 
-실행:
-npm start or npm.cmd start 
+```bash
+npm install
+```
 
-Backend Server:
-http://localhost:3000
+Backend 서버를 실행합니다.
 
+```bash
+npm start
+```
+
+정상 실행 시 Backend API 서버가 실행됩니다.
+
+Backend API 주소:
+
+```
+http://localhost:3000/api
+```
 
 ---
 
-## Frontend
+## 2. Frontend 실행
 
-frontend 폴더에서 실행:
-index.html
+프로젝트 Root 폴더로 이동합니다.
 
-또는 Live Server 사용
+```bash
+cd SKT-Asgmt6
+```
+
+Frontend는 정적 파일로 구성되어 있으며, Root 폴더에서 실행합니다.
+
+```bash
+npx serve .
+```
+
+실행 후 출력되는 Local 주소로 접속합니다.
+
+예:
+
+```
+http://localhost:50042
+```
 
 ---
 
+## 실행 순서 요약
+
+### Terminal 1 (Backend)
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+### Terminal 2 (Frontend)
+
+```bash
+cd SKT-Asgmt6
+npx serve .
+```
+
+이후 출력되는 Frontend Local 주소로 접속합니다.
+
+※ Backend 서버가 먼저 실행되어 있어야 Frontend에서 정상적으로 데이터를 불러올 수 있습니다.
 # 7. API Overview
 
 
