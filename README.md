@@ -1,102 +1,138 @@
-# Plan-Do-See Diary
-
+# PDS Dashboard
+Personal Development System Dashboard
 
 ## 1. Project Overview
 
-Plan-Do-See Diary는 사용자의 계획(Plan), 실행(Do), 회고(See) 데이터를 연결하여
-계획 대비 실제 수행 결과를 확인하고 다음 계획 개선 방향을 도출하는 기록 관리 서비스입니다.
+PDS Dashboard는 개인의 계획(Plan), 작업(Task), 실행 기록(Execution), 회고(Reflection)을 관리하는 웹 기반 생산성 관리 시스템입니다.
 
-단순한 TODO 관리가 아닌 계획과 실행 사이의 차이를 분석하는 것을 목표로 합니다.
+사용자는 목표를 계획하고 세부 작업으로 분리하며, 실제 수행 시간을 기록하고 결과를 분석하여 다음 계획에 반영할 수 있습니다.
 
 
 ---
 
-# 2. Core Concept
-
-
-서비스 데이터 흐름:
-
+# 2. Main Features
 
 ## Plan
 
-사용자가 수행할 목표와 계획을 작성합니다.
-
-예:
-- 목표
-- 예정 날짜
-- 예상 시간
-- 카테고리
-
-
-## Do
-
-작성한 계획을 실제 수행한 결과를 기록합니다.
-
-예:
-- 실제 수행 시간
-- 완료 상태
-- 실행 메모
+- 계획 생성 / 조회 / 수정 / 삭제
+- 계획 정보 관리
+    - 제목
+    - 설명
+    - 날짜
+    - 예상 시간
+    - 카테고리
+    - 우선순위
+- Task와 연결
 
 
-## See
+## Task
 
-실행 결과를 회고하고 개선점을 작성합니다.
+- 계획별 작업 관리
+- Task 생성 / 조회 / 수정 / 삭제
+- 상태 관리
 
-예:
-- 달성률
-- 잘한 점
-- 개선할 점
+지원 상태:
 
-
----
-
-# 3. Features
+- TODO
+- IN_PROGRESS
+- DONE
 
 
-## Plan Management
+추가 기능:
 
-- 계획 생성
-- 계획 조회
-- 계획 수정
-- 계획 삭제
-
-
-## Execution Management
-
-- 계획별 실행 기록 추가
-- 실행 결과 저장
-- 계획과 실행 데이터 연결
+- 검색
+- 상태 필터
+- 우선순위 정렬
 
 
-## Review Management
+## Execution
 
-- 계획별 회고 작성
+실제 작업 수행 기록 관리
+
+기록 정보:
+
+- 연결 Task
+- 시작 시간
+- 종료 시간
+- 실제 소요 시간
+- 막힘 사유
+- 메모
+
+
+## Reflection
+
+계획 단위 회고 관리
+
+지원 기능:
+
 - 달성률 기록
-- 개선점 관리
+- 회고 작성
+- 개선점 작성
+
+자동 집계:
+
+- 전체 Task 수
+- 완료 Task 수
+- 지연 Task 수
+- 막힘 Task 수
+- 예상 시간
+- 실제 시간
+- 시간 차이
 
 
-## Data Persistence
+## Export
 
-- 서버 데이터베이스 저장
-- 새로고침 이후 데이터 유지
+현재 데이터를 JSON 형태로 내보내기 지원
 
 
 ---
 
-# 4. Technology Stack
+# 3. Project Structure
+SKT-Asgmt6
 
+├── backend
+│
+│   ├── controllers
+│   ├── services
+│   ├── models
+│   ├── routes
+│   ├── database
+│   └── app.js
+│
+├── frontend
+│
+│   ├── index.html
+│   ├── css
+│   │   └── style.css
+│   │
+│   └── js
+│       ├── app.js
+│       ├── api.js
+│       ├── plan.js
+│       ├── task.js
+│       ├── execution.js
+│       ├── reflection.js
+│       └── export.js
+│
+└── README.md
+
+
+---
+
+# 4. Tech Stack
 
 ## Frontend
 
 - HTML
 - CSS
-- JavaScript
+- JavaScript ES Module
+- Fetch API
 
 
 ## Backend
 
 - Node.js
-- Express
+- Express.js
 
 
 ## Database
@@ -104,288 +140,121 @@ Plan-Do-See Diary는 사용자의 계획(Plan), 실행(Do), 회고(See) 데이�
 - SQLite
 
 
-## Development
-
-- Git
-- npm
-
-
 ---
 
-# 5. Project Structure
+# 5. Database Relationship
+Plan
+|
+|
++---- Task
+|
+|
++---- Execution
 
-asgmt6
+Plan
+|
+|
++---- Reflection
 
-├── backend
-│   ├── server.js
-│   ├── routes
-│   ├── controllers
-│   └── db
-│
-├── frontend
-│   ├── index.html
-│   ├── css
-│   └── js
-│
-├── contracts
-│   └── pds-schema-v2.json
-│
-├── docs
-│   ├── 01-project-architecture.md
-│   ├── 02-database-design.md
-│   ├── 03-api-design.md
-│   ├── 04-ui-design.md
-│   ├── 05-data-flow.md
-│   ├── 06-security.md
-│   ├── 07-development-order.md
-│   └── 08-checklist.md
-│
-├── package.json
-└── README.md
+
+관계:
+
+- 하나의 Plan은 여러 Task를 가질 수 있음
+- 하나의 Task는 여러 Execution 기록을 가질 수 있음
+- 하나의 Plan은 하나의 Reflection을 가질 수 있음
+
 
 ---
 
 # 6. Installation
 
+## Backend
 
-## Install dependencies
+이동:
+cd backend
 
-```bash
-npm install
-# 7. Run Development Server
+패키지 설치:
+npm install or npm.cmd install
 
+실행:
+npm start or npm.cmd start 
 
-Development mode:
-
-```bash
-npm run dev
-```
-
-
-Production mode:
-
-```bash
-npm start
-```
-
-
-서버가 정상적으로 실행되면 Backend API 요청을 처리할 수 있다.
+Backend Server:
+http://localhost:3000
 
 
 ---
 
-# 8. API Overview
+## Frontend
+
+frontend 폴더에서 실행:
+index.html
+
+또는 Live Server 사용
+
+---
+
+# 7. API Overview
 
 
-Base URL:
-
-```
-/api
-```
-
-
-## Plan API
-
-
-### Create Plan
-
-```
-POST /api/plans
-```
-
-
-### Get Plans
-
-```
-GET /api/plans
-```
-
-
-### Get Plan Detail
-
-```
-GET /api/plans/:id
-```
-
-
-### Update Plan
-
-```
-PUT /api/plans/:id
-```
-
-
-### Delete Plan
-
-```
+## Plan
+GET    /api/plans
+POST   /api/plans
+PUT    /api/plans/:id
 DELETE /api/plans/:id
-```
+
+## Task
+GET    /api/tasks
+POST   /api/tasks
+PUT    /api/tasks/:id
+DELETE /api/tasks/:id
+
+## execution
+GET    /api/executions
+POST   /api/executions
+PUT    /api/executions/:id
+DELETE /api/executions/:id
+
+## Reflection
+GET    /api/reflections
+POST   /api/reflections
+PUT    /api/reflections/:id
+DELETE /api/reflections/:id
 
 
 
 ---
 
-## Execution API
+# 8. Test Scenario
 
+검증 완료 항목:
 
-### Create Execution
+- Plan 생성
+- Task 생성 및 Plan 연결
+- Execution 생성 및 Task 연결
+- Reflection 생성 및 Plan 연결
+- Reflection Summary 계산
+- Task 검색 / 필터 / 정렬
+- JSON Export
 
-```
-POST /api/plans/:id/executions
-```
+---
 
+# 9. Notes
 
-### Get Execution Records
+현재 프로젝트는 개인 생산성 관리 시스템(PDS)의 기본 기능 구현을 목표로 합니다.
 
-```
-GET /api/plans/:id/executions
-```
+추후 개선 방향:
 
+- 사용자 인증
+- 다중 사용자 지원
+- Dashboard 시각화
+- Calendar 연동
+- AI 기반 일정 추천
+- 생산성 분석 기능
 
 
 ---
 
-## Review API
+# 10. Author
 
-
-### Create Review
-
-```
-POST /api/plans/:id/review
-```
-
-
-### Get Review
-
-```
-GET /api/plans/:id/review
-```
-
-
-
----
-
-# 9. Database Relationship
-
-
-Plan-Do-See Diary는 Plan 데이터를 중심으로 Execution과 Review 데이터를 연결한다.
-
-
-```
-Plan
-
-  |
-  |
-  +----------------+
-  |                |
-  ↓                ↓
-
-Execution       Review
-```
-
-
-Relationship:
-
-
-```
-Plan 1:N Execution
-
-Plan 1:1 Review
-```
-
-
-Plan은 사용자가 작성한 목표와 계획을 저장한다.
-
-Execution은 계획 이후 실제 수행 결과를 저장한다.
-
-Review는 수행 결과를 분석하고 개선 방향을 기록한다.
-
-
----
-
-# 10. Security Notice
-
-
-현재 버전에서는 로그인 및 사용자 인증 기능을 제공하지 않는다.
-
-
-따라서:
-
-
-- 링크를 알고 있는 사용자는 데이터에 접근할 수 있다.
-- 공개되어도 문제가 없는 내용만 입력해야 한다.
-- 개인정보 및 민감정보 입력을 금지한다.
-
-
-적용된 보안:
-
-
-## Input Validation
-
-사용자가 입력하는 데이터의 형식과 길이를 검증한다.
-
-
-## XSS Prevention
-
-사용자 입력값을 HTML로 직접 실행하지 않고 안전하게 처리한다.
-
-
-## SQL Injection Prevention
-
-Database Query 작성 시 Parameter Query 방식을 사용한다.
-
-
-## Secret Management
-
-다음 정보를 저장하지 않는다.
-
-
-```
-- API Key
-- Password
-- 개인정보
-- 민감한 인증 정보
-```
-
-
-
----
-
-# 11. Current Limitations
-
-
-현재 버전에서는 아래 기능을 제공하지 않는다.
-
-
-## Authentication
-
-사용자 로그인 및 회원 관리 기능 없음
-
-
-## Authorization
-
-사용자별 데이터 접근 제어 기능 없음
-
-
-## Privacy Protection
-
-개별 사용자의 데이터 분리 기능 없음
-
-
-해당 기능은 이후 접근 제어 기능 추가 단계에서 구현 예정이다.
-
-
----
-
-# Future Improvements
-
-
-향후 개선 방향:
-
-
-- 사용자 인증 추가
-- 사용자별 데이터 분리
-- 권한 관리 기능 추가
-- 데이터 분석 기능 추가
-- 계획 대비 실행률 통계 제공
-- 회고 기반 개선 추천 기능 추가
+SKT-ALEPH Assignment 6
