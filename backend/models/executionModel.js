@@ -13,12 +13,15 @@ export async function createExecution(data) {
         INSERT INTO executions
         (
             task_id,
+            started_at,
+            ended_at,
             executed_time,
+            block_reason,
             memo,
             idempotency_key
         )
 
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
 
     `;
 
@@ -27,7 +30,10 @@ export async function createExecution(data) {
         sql,
         [
             data.task_id,
+            data.started_at,
+            data.ended_at,
             data.executed_time,
+            data.block_reason || "",
             data.memo || "",
             data.idempotency_key
         ]
@@ -123,8 +129,14 @@ export async function updateExecution(id, data) {
         UPDATE executions
 
         SET
+            
+            started_at = COALESCE(?, started_at),
+
+            ended_at = COALESCE(?, ended_at),
 
             executed_time = COALESCE(?, executed_time),
+
+            block_reason = COALESCE(?, block_reason),
 
             memo = COALESCE(?, memo)
 
@@ -138,7 +150,10 @@ export async function updateExecution(id, data) {
         db,
         sql,
         [
+            data.started_at,
+            data.ended_at,
             data.executed_time,
+            data.block_reason,
             data.memo,
             id
         ]

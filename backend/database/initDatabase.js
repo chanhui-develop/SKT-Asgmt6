@@ -177,6 +177,12 @@ export default async function initDatabase(db) {
 
                 task_id INTEGER NOT NULL,
 
+                started_at TEXT NOT NULL,
+
+                ended_at TEXT NOT NULL,
+
+                block_reason TEXT DEFAULT '',
+
                 executed_time INTEGER NOT NULL DEFAULT 0,
 
                 memo TEXT DEFAULT '',

@@ -29,10 +29,21 @@ export async function createExecutionService(data) {
     }
 
     return await createExecution({
+
         task_id: data.task_id,
+
+        started_at: data.started_at,
+
+        ended_at: data.ended_at,
+
         executed_time: data.executed_time,
+
+        block_reason: data.block_reason || "",
+
         memo: data.memo || "",
+
         idempotency_key: data.idempotency_key
+
     });
 
 }
