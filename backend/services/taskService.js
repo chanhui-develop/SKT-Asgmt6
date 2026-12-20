@@ -40,7 +40,16 @@ export async function createTaskService(data) {
 
     }
 
+    if (
+        data.estimated_time !== undefined &&
+        Number(data.estimated_time) < 0
+    ) {
 
+        throw new Error(
+            "Estimated time must be 0 or greater."
+        );
+
+    }
 
     // Plan 존재 확인
 
@@ -157,7 +166,16 @@ export async function updateTaskService(
         data.status
     );
 
+    if (
+        data.estimated_time !== undefined &&
+        Number(data.estimated_time) < 0
+    ) {
 
+        throw new Error(
+            "Estimated time must be 0 or greater."
+        );
+
+    }
 
     const result =
         await updateTask(

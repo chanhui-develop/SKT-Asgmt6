@@ -3,7 +3,8 @@ import {
     getPlanById,
     getPlans,
     updatePlan,
-    deletePlan
+    deletePlan,
+    createPlanHistory
 } from "../models/planModel.js";
 
 
@@ -15,6 +16,8 @@ export async function createPlanService(planData) {
         planned_date,
         planned_time,
         category,
+        success_criteria,
+        estimated_time,
         priority
     } = planData;
 
@@ -64,6 +67,12 @@ export async function createPlanService(planData) {
         category:
             category?.trim() || "",
 
+        success_criteria:
+            success_criteria?.trim() || "",
+
+        estimated_time:
+            Number(estimated_time) || 0,
+
         priority:
             Number(priority) || 2
 
@@ -100,7 +109,7 @@ export async function getPlanByIdService(id) {
 }
 
 /**
- * Plan 수정 Service
+ * 
  */
 export async function updatePlanService(id, planData) {
 
@@ -152,6 +161,14 @@ export async function updatePlanService(id, planData) {
             planData.category ??
             existingPlan.category,
 
+        success_criteria:
+            planData.success_criteria ??
+            existingPlan.success_criteria,
+
+        estimated_time:
+            planData.estimated_time ??
+            existingPlan.estimated_time,
+
 
         priority:
             planData.priority ??
@@ -159,6 +176,17 @@ export async function updatePlanService(id, planData) {
 
     };
 
+    await createPlanHistory({
+
+        plan_id: id,
+
+        action: "UPDATE",
+
+        before_data: JSON.stringify(existingPlan),
+
+        after_data: JSON.stringify(updatedData)
+
+    });
 
     return await updatePlan(
         id,

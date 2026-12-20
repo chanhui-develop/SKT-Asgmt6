@@ -64,6 +64,10 @@ export default async function initDatabase(db) {
 
                 category TEXT DEFAULT '',
 
+                success_criteria TEXT DEFAULT '',
+
+                estimated_time INTEGER NOT NULL DEFAULT 0,
+
                 priority INTEGER NOT NULL DEFAULT 2
                     CHECK(priority IN (1,2,3)),
 
@@ -125,6 +129,12 @@ export default async function initDatabase(db) {
                 title TEXT NOT NULL,
 
                 description TEXT DEFAULT '',
+
+                due_date TEXT DEFAULT NULL,
+
+                tags TEXT DEFAULT '',
+
+                estimated_time INTEGER NOT NULL DEFAULT 0,
 
                 priority INTEGER NOT NULL DEFAULT 2
                     CHECK(priority IN (1,2,3)),

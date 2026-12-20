@@ -18,6 +18,8 @@ export async function createPlan(planData) {
         planned_date,
         planned_time = 0,
         category = "",
+        success_criteria = "",
+        estimated_time = 0,
         priority = 2
 
     } = planData;
@@ -34,10 +36,12 @@ export async function createPlan(planData) {
             planned_date,
             planned_time,
             category,
+            success_criteria,
+            estimated_time,
             priority
         )
 
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 
     `;
 
@@ -52,6 +56,8 @@ export async function createPlan(planData) {
             planned_date,
             planned_time,
             category,
+            success_criteria || "",
+            estimated_time || 0,
             priority
         ]
     );
@@ -83,6 +89,8 @@ export async function getPlanById(id) {
             planned_date,
             planned_time,
             category,
+            success_criteria,
+            estimated_time,
             priority,
             status,
             created_at,
@@ -129,6 +137,8 @@ export async function getPlans() {
             planned_date,
             planned_time,
             category,
+            success_criteria,
+            estimated_time,
             priority,
             status,
             created_at,
@@ -151,91 +161,97 @@ export async function getPlans() {
 
 }
 
+/**
+ * CREATE PLAN HISTORY
+ */
+export async function createPlanHistory(historyData) {
 
+    const db = getDatabase();
+
+    const sql = `
+        INSERT INTO plan_history
+        (
+            plan_id,
+            action,
+            before_data,
+            after_data
+        )
+        VALUES (?, ?, ?, ?)
+    `;
+
+    const result = await run(
+        db,
+        sql,
+        [
+            historyData.plan_id,
+            historyData.action,
+            historyData.before_data,
+            historyData.after_data
+        ]
+    );
+
+    return result.id;
+
+}
 
 
 
 /**
  * Plan 수정
  */
-export async function updatePlan(
-    id,
-    planData
-) {
-
+/**
+ * UPDATE PLAN
+ */
+export async function updatePlan(id, data) {
 
     const db = getDatabase();
 
-
-    const {
-        title,
-        description,
-        planned_date,
-        planned_time,
-        category,
-        priority
-
-    } = planData;
-
-
-
     const sql = `
-
         UPDATE plans
 
         SET
+            title = COALESCE(?, title),
 
-            title = ?,
+            description = COALESCE(?, description),
 
-            description = ?,
+            planned_date = COALESCE(?, planned_date),
 
-            planned_date = ?,
+            planned_time = COALESCE(?, planned_time),
 
-            planned_time = ?,
+            category = COALESCE(?, category),
 
-            category = ?,
+            success_criteria = COALESCE(?, success_criteria),
 
-            priority = ?,
+            estimated_time = COALESCE(?, estimated_time),
 
-            updated_at = CURRENT_TIMESTAMP
+            priority = COALESCE(?, priority),
 
+            updated_at = datetime('now')
 
         WHERE id = ?
 
         AND deleted_at IS NULL
-
     `;
-
-
 
     const result = await run(
         db,
         sql,
         [
-            title,
-            description,
-            planned_date,
-            planned_time,
-            category,
-            priority,
+            data.title,
+            data.description,
+            data.planned_date,
+            data.planned_time,
+            data.category,
+            data.success_criteria,
+            data.estimated_time,
+            data.priority,
             id
         ]
     );
 
-
-
-    if(result.changes === 0){
-
-        return null;
-
-    }
-
-
-
-    return await getPlanById(id);
+    return result.changes;
 
 }
-
 
 
 

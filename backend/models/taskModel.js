@@ -21,12 +21,15 @@ export async function createTask(data) {
             plan_id,
             title,
             description,
+            due_date,
+            tags,
+            estimated_time,
             priority,
             status,
             order_no
         )
 
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 
     `;
 
@@ -39,6 +42,9 @@ export async function createTask(data) {
             data.plan_id,
             data.title,
             data.description || "",
+            data.due_date || null,
+            data.tags || "",
+            data.estimated_time || 0,
             data.priority || 2,
             data.status || "TODO",
             data.order_no || 0
@@ -108,16 +114,33 @@ export async function getTasks(filters = {}) {
 
     }
 
-
-
-    if(filters.sort === "priority"){
+    if (filters.keyword) {
 
         sql += `
-            ORDER BY priority ASC
+            AND title LIKE ?
+        `;
+
+        params.push(
+            `%${filters.keyword}%`
+        );
+
+    }
+
+    if (filters.sort === "priority") {
+
+        sql += `
+            ORDER BY priority ASC, created_at DESC
         `;
 
     }
-    else{
+    else if (filters.sort === "due_date") {
+
+        sql += `
+            ORDER BY due_date ASC, created_at DESC
+        `;
+
+    }
+    else {
 
         sql += `
             ORDER BY created_at DESC
@@ -198,6 +221,12 @@ export async function updateTask(
 
             description = COALESCE(?, description),
 
+            due_date = COALESCE(?, due_date),
+
+            tags = COALESCE(?, tags),
+
+            estimated_time = COALESCE(?, estimated_time),
+
             priority = COALESCE(?, priority),
 
             status = COALESCE(?, status),
@@ -220,6 +249,9 @@ export async function updateTask(
             data.title,
             data.description,
             data.priority,
+            data.due_date,
+            data.tags,
+            data.estimated_time,
             data.status,
             id
         ]
