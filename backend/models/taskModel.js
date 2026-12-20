@@ -248,10 +248,10 @@ export async function updateTask(
         [
             data.title,
             data.description,
-            data.priority,
             data.due_date,
             data.tags,
             data.estimated_time,
+            data.priority,
             data.status,
             id
         ]
