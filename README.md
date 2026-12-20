@@ -168,6 +168,9 @@ Plan
 
 # 6. Installation
 
+powershell에서 원하는 위치(바탕화면)로 이동 후,
+'git clone (페이지 주소).git'해서 폴더 불러오기
+
 ## Backend
 
 이동:
