@@ -7,17 +7,20 @@ import {
 import {
     getTasks,
     renderTasks,
-    initTaskEvents
+    initTaskEvents,
+    loadTaskPlans
 } from "./task.js";
 
 import {
     getReflections,
-    renderReflection
+    renderReflection,
+    initReflection
 } from "./reflection.js";
 
 import {
     getExecutions,
     renderExecutions,
+    renderExecutionTaskSelect,
     initExecutionEvents
 } from "./execution.js";
 
@@ -38,6 +41,8 @@ async function init() {
 
         await loadPlans();
 
+        await loadTaskPlans();
+
         await loadTasks();
 
         await loadExecutions();
@@ -46,7 +51,11 @@ async function init() {
 
         initPlanEvents();
 
+        initTaskEvents();
+
         initExecutionEvents();
+
+        await initReflection();
 
         initExport();
 
@@ -104,6 +113,9 @@ async function loadTasks() {
         tasks
     );
 
+    renderExecutionTaskSelect(
+        tasks
+    );
 }
 
 async function loadExecutions() {

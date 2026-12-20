@@ -7,6 +7,9 @@ import {
     apiDelete
 } from "./api.js";
 
+import {
+    loadExecutionTasks
+} from "./execution.js";
 
 let currentTasks = [];
 
@@ -40,7 +43,65 @@ export async function getTasks(filters = {}) {
 
 }
 
+/**
+ * ======================================================
+ * LOAD PLAN OPTIONS
+ * ======================================================
+ */
+export async function loadTaskPlans() {
 
+
+    const response =
+        await apiGet("/plans");
+
+
+    const select =
+        document.querySelector(
+            "#task-plan"
+        );
+
+
+    if (!select) {
+
+        return;
+
+    }
+
+
+    select.innerHTML =
+        `
+        <option value="">
+            계획 선택
+        </option>
+        `;
+
+
+    response.data.forEach(plan => {
+
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+
+        option.value =
+            plan.id;
+
+
+        option.textContent =
+            plan.title;
+
+
+        select.appendChild(
+            option
+        );
+
+
+    });
+
+
+}
 
 /**
  * ======================================================
@@ -101,7 +162,13 @@ export function renderTasks(tasks) {
         title.textContent =
             task.title;
 
+        const plan =
+            document.createElement(
+                "p"
+            );
 
+        plan.textContent =
+            `계획 : ${task.plan_title || task.plan_id}`;
 
         const description =
             document.createElement(
@@ -242,6 +309,10 @@ export function renderTasks(tasks) {
         );
 
         card.appendChild(
+            plan
+        );
+
+        card.appendChild(
             description
         );
 
@@ -333,6 +404,8 @@ async function createTask(event) {
         renderTasks(
             tasks
         );
+        
+        await loadExecutionTasks();
 
         event.target.reset();
 

@@ -148,12 +148,35 @@
 
             <select id="task-priority">
 
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
+                <option value="1">
+                    높음
+                </option>
+
+                <option value="2" selected>
+                    보통
+                </option>
+
+                <option value="3">
+                    낮음
+                </option>
 
             </select>
 
+            <select id="task-status">
+
+                <option value="TODO" selected>
+                    할 일
+                </option>
+
+                <option value="IN_PROGRESS">
+                    진행 중
+                </option>
+
+                <option value="DONE">
+                    완료
+                </option>
+
+            </select>
             <input
                 id="task-tag"
                 type="text"
@@ -282,14 +305,43 @@
 
         <form id="reflection-form">
 
-            <textarea
-                id="reflection-improvement"
-                placeholder="다음 계획에 반영할 개선점을 작성하세요."
-            ></textarea>
 
-            <button type="submit">
-                개선점 저장
-            </button>
+        <select id="reflection-plan-id">
+
+            <option value="">
+                Plan 선택
+            </option>
+
+        </select>
+
+
+        <input
+            id="reflection-rate"
+            type="number"
+            min="0"
+            max="100"
+            placeholder="달성률 (%)"
+        />
+
+
+        <textarea
+            id="reflection-text"
+            placeholder="회고 내용을 작성하세요."
+        ></textarea>
+
+
+        <textarea
+            id="reflection-improvement"
+            placeholder="다음 계획에 반영할 개선점을 작성하세요."
+        ></textarea>
+
+
+        <button type="submit">
+
+            회고 저장
+
+        </button>
+
 
         </form>
 

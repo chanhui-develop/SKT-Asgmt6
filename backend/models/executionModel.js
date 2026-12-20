@@ -52,21 +52,42 @@ export async function getExecutions(filters = {}) {
 
     let sql = `
 
-        SELECT *
+        SELECT
+
+            executions.*,
+
+            tasks.title AS task_title,
+
+            tasks.plan_id,
+
+            plans.title AS plan_title
+
 
         FROM executions
 
-        WHERE deleted_at IS NULL
+
+        LEFT JOIN tasks
+
+        ON executions.task_id = tasks.id
+
+
+        LEFT JOIN plans
+
+        ON tasks.plan_id = plans.id
+
+
+        WHERE executions.deleted_at IS NULL
 
     `;
 
     const params = [];
 
+
     if (filters.task_id) {
 
         sql += `
 
-            AND task_id = ?
+            AND executions.task_id = ?
 
         `;
 
@@ -74,11 +95,13 @@ export async function getExecutions(filters = {}) {
 
     }
 
+
     sql += `
 
-        ORDER BY created_at DESC
+        ORDER BY executions.created_at DESC
 
     `;
+
 
     return await all(
         db,
@@ -199,16 +222,35 @@ export async function deleteExecution(id) {
 /**
  * Task별 Execution 조회
  */
+
 export async function getExecutionsByTaskId(taskId) {
 
     const db = getDatabase();
 
     const sql = `
-        SELECT *
+
+        SELECT
+
+            executions.*,
+
+            tasks.title AS task_title
+
+
         FROM executions
-        WHERE task_id = ?
-        AND deleted_at IS NULL
-        ORDER BY created_at DESC
+
+
+        JOIN tasks
+
+        ON executions.task_id = tasks.id
+
+
+        WHERE executions.task_id = ?
+
+        AND executions.deleted_at IS NULL
+
+
+        ORDER BY executions.created_at DESC
+
     `;
 
 

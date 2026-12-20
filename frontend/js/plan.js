@@ -7,6 +7,13 @@ import {
     apiDelete
 } from "./api.js";
 
+import {
+    loadTaskPlans
+} from "./task.js";
+
+import {
+    loadReflectionPlans
+} from "./reflection.js";
 
 let currentPlans = [];
 
@@ -345,7 +352,10 @@ async function createPlan(event) {
             plans
         );
 
+        await loadTaskPlans();
 
+        await loadReflectionPlans();
+        
         event.target.reset();
 
     }

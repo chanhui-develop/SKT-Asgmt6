@@ -10,7 +10,64 @@ import {
 
 let currentExecutions = [];
 
+/**
+ * ======================================================
+ * LOAD TASK OPTIONS
+ * ======================================================
+ */
+export async function loadExecutionTasks() {
 
+
+    const response =
+        await apiGet("/tasks");
+
+
+    const select =
+        document.querySelector(
+            "#execution-task"
+        );
+
+
+    if (!select) {
+
+        return;
+
+    }
+
+
+    select.innerHTML =
+    `
+    <option value="">
+        Task 선택
+    </option>
+    `;
+
+
+    response.data.forEach(task => {
+
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+
+        option.value =
+            task.id;
+
+
+        option.textContent =
+            task.title;
+
+
+        select.appendChild(
+            option
+        );
+
+
+    });
+
+}
 
 /**
  * ======================================================
@@ -116,9 +173,15 @@ export function renderExecutions(executions) {
             );
 
         task.textContent =
-            `Task ID : ${execution.task_id}`;
+            `Task : ${execution.task_title || execution.task_id}`;
 
+        const plan =
+            document.createElement(
+                "p"
+            );
 
+        plan.textContent =
+            `Plan : ${execution.plan_title || execution.plan_id}`;
 
         const started =
             document.createElement(
@@ -222,6 +285,7 @@ export function renderExecutions(executions) {
 
 
         card.appendChild(title);
+        card.appendChild(plan);
         card.appendChild(task);
         card.appendChild(started);
         card.appendChild(ended);
@@ -232,6 +296,50 @@ export function renderExecutions(executions) {
 
         container.appendChild(
             card
+        );
+
+    });
+
+}
+
+export function renderExecutionTaskSelect(tasks){
+
+    const select =
+        document.querySelector(
+            "#execution-task"
+        );
+
+
+    if(!select){
+        return;
+    }
+
+
+    select.innerHTML = `
+        <option value="">
+            Task 선택
+        </option>
+    `;
+
+
+    tasks.forEach(task=>{
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+
+        option.value =
+            task.id;
+
+
+        option.textContent =
+            task.title;
+
+
+        select.appendChild(
+            option
         );
 
     });
@@ -252,41 +360,37 @@ async function createExecution(event) {
 
             task_id: Number(
                 document.querySelector(
-                    "#execution-task-id"
+                    "#execution-task"
                 ).value
             ),
 
             started_at:
                 document.querySelector(
-                    "#execution-started-at"
+                    "#execution-start"
                 ).value,
 
             ended_at:
                 document.querySelector(
-                    "#execution-ended-at"
+                    "#execution-end"
                 ).value,
 
             executed_time: Number(
                 document.querySelector(
-                    "#execution-time"
+                    "#execution-duration"
                 ).value || 0
             ),
 
             block_reason:
                 document.querySelector(
-                    "#execution-block"
+                    "#execution-blocker"
                 ).value.trim(),
 
-            memo:
-                document.querySelector(
-                    "#execution-memo"
-                ).value.trim(),
+            memo: "",
 
             idempotency_key:
                 crypto.randomUUID()
 
         };
-
 
         await apiPost(
             "/executions",

@@ -41,7 +41,64 @@ export async function getReflections() {
 }
 
 
+/**
+ * ======================================================
+ * LOAD PLAN OPTIONS
+ * ======================================================
+ */
+export async function loadReflectionPlans() {
 
+
+    const response =
+        await apiGet("/plans");
+
+
+    const select =
+        document.querySelector(
+            "#reflection-plan-id"
+        );
+
+
+    if (!select) {
+
+        return;
+
+    }
+
+
+    select.innerHTML =
+    `
+    <option value="">
+        Plan 선택
+    </option>
+    `;
+
+
+    response.data.forEach(plan => {
+
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+
+        option.value =
+            plan.id;
+
+
+        option.textContent =
+            plan.title;
+
+
+        select.appendChild(
+            option
+        );
+
+
+    });
+
+}
 /**
  * ======================================================
  * GET REFLECTION SUMMARY
@@ -142,7 +199,7 @@ export async function renderReflection(
             );
 
         title.textContent =
-            `Plan #${reflection.plan_id}`;
+            `${reflection.plan_title || `Plan #${reflection.plan_id}`}`;
 
 
         const taskCount =
@@ -336,6 +393,7 @@ async function createReflection(event) {
 
         };
 
+       
 
         await apiPost(
             "/reflections",
@@ -496,12 +554,17 @@ async function deleteReflection(id) {
  * REFLECTION EVENT
  * ======================================================
  */
-export function initReflection() {
+export async function initReflection() {
+
+
+    await loadReflectionPlans();
+
 
     const form =
         document.querySelector(
             "#reflection-form"
         );
+
 
     if (form) {
 

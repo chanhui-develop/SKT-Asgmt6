@@ -44,13 +44,25 @@ export async function getReflections() {
     const db = getDatabase();
 
     const sql = `
-        SELECT *
+        SELECT
+            reflections.*,
+            plans.title AS plan_title
+
         FROM reflections
-        WHERE deleted_at IS NULL
-        ORDER BY created_at DESC
+
+        JOIN plans
+        ON reflections.plan_id = plans.id
+
+        WHERE reflections.deleted_at IS NULL
+
+        ORDER BY reflections.created_at DESC
     `;
 
-    return await all(db, sql);
+
+    return await all(
+        db,
+        sql
+    );
 
 }
 

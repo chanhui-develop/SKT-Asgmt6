@@ -73,11 +73,22 @@ export async function getTasks(filters = {}) {
 
     let sql = `
 
-        SELECT *
+        SELECT
+
+            tasks.*,
+
+            plans.title AS plan_title
+
 
         FROM tasks
 
-        WHERE deleted_at IS NULL
+
+        JOIN plans
+
+        ON tasks.plan_id = plans.id
+
+
+        WHERE tasks.deleted_at IS NULL
 
     `;
 
@@ -174,13 +185,24 @@ export async function getTaskById(id) {
 
     const sql = `
 
-        SELECT *
+        SELECT
+
+            tasks.*,
+
+            plans.title AS plan_title
+
 
         FROM tasks
 
-        WHERE id = ?
 
-        AND deleted_at IS NULL
+        JOIN plans
+
+        ON tasks.plan_id = plans.id
+
+
+        WHERE tasks.id = ?
+
+        AND tasks.deleted_at IS NULL
 
     `;
 
