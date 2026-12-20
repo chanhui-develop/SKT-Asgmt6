@@ -1,6 +1,7 @@
 import {
     getPlans,
-    renderPlans
+    renderPlans,
+    initPlanEvents
 } from "./plan.js";
 
 import {
@@ -14,6 +15,11 @@ import {
     renderReflection
 } from "./reflection.js";
 
+import {
+    getExecutions,
+    renderExecutions,
+    initExecutionEvents
+} from "./execution.js";
 
 import {
     exportData
@@ -32,12 +38,15 @@ async function init() {
 
         await loadPlans();
 
-
         await loadTasks();
-        initTaskEvents();
 
+        await loadExecutions();
 
         await loadReflection();
+
+        initPlanEvents();
+
+        initExecutionEvents();
 
         initExport();
 
@@ -93,6 +102,17 @@ async function loadTasks() {
 
     renderTasks(
         tasks
+    );
+
+}
+
+async function loadExecutions() {
+
+    const executions =
+        await getExecutions();
+
+    renderExecutions(
+        executions
     );
 
 }
