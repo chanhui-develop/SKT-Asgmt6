@@ -3,7 +3,8 @@ import {
     getReflections,
     getReflectionById,
     updateReflection,
-    deleteReflection
+    deleteReflection,
+    getReflectionSummary
 } from "../models/reflectionModel.js";
 
 import { getPlanById } from "../models/planModel.js";
@@ -109,5 +110,28 @@ export async function deleteReflectionService(id) {
     }
 
     return await deleteReflection(id);
+
+}
+
+/**
+ * ======================================================
+ * GET REFLECTION SUMMARY
+ * ======================================================
+ */
+export async function getReflectionSummaryService(planId) {
+
+
+    if (!planId) {
+
+        throw new Error(
+            "plan_id is required."
+        );
+
+    }
+
+
+    return await getReflectionSummary(
+        planId
+    );
 
 }

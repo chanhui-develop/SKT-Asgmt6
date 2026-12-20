@@ -3,7 +3,8 @@ import {
     getReflectionsService,
     getReflectionByIdService,
     updateReflectionService,
-    deleteReflectionService
+    deleteReflectionService,
+    getReflectionSummaryService
 } from "../services/reflectionService.js";
 
 
@@ -173,6 +174,56 @@ export async function deleteReflection(req, res) {
             success: false,
 
             message: error.message
+
+        });
+
+    }
+
+}
+
+/**
+ * ======================================================
+ * GET /api/reflections/summary/:planId
+ * Reflection Summary
+ * ======================================================
+ */
+
+export async function getReflectionSummary(req, res) {
+
+
+    try {
+
+
+        const summary =
+            await getReflectionSummaryService(
+                req.params.planId
+            );
+
+
+        return res.status(200).json({
+
+            success: true,
+
+            data: summary
+
+        });
+
+
+    } catch(error) {
+
+
+        console.error(
+            "Get Reflection Summary Error:",
+            error
+        );
+
+
+        return res.status(400).json({
+
+            success: false,
+
+            message:
+                error.message
 
         });
 

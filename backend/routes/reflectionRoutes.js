@@ -5,7 +5,8 @@ import {
     getReflections,
     getReflectionById,
     updateReflection,
-    deleteReflection
+    deleteReflection,
+    getReflectionSummary
 } from "../controllers/reflectionController.js";
 
 const router = express.Router();
@@ -28,6 +29,14 @@ router.get(
     getReflections
 );
 
+/**
+ * GET /summary/:planId
+ * Reflection Summary
+ */
+router.get(
+    "/summary/:planId",
+    getReflectionSummary
+);
 
 /**
  * GET REFLECTION BY ID

@@ -173,3 +173,156 @@ export async function getReflectionByPlanId(planId) {
     );
 
 }
+
+/**
+ * ======================================================
+ * GET REFLECTION SUMMARY
+ * ======================================================
+ */
+export async function getReflectionSummary(planId) {
+
+    const db = getDatabase();
+
+
+    // -----------------------------
+    // 계획(Task) 수
+    // -----------------------------
+
+    const taskCount = await get(
+        db,
+        `
+        SELECT COUNT(*) AS count
+        FROM tasks
+        WHERE plan_id = ?
+        AND deleted_at IS NULL
+        `,
+        [planId]
+    );
+
+
+    // -----------------------------
+    // 완료(Task) 수
+    // -----------------------------
+
+    const completedCount = await get(
+        db,
+        `
+        SELECT COUNT(*) AS count
+        FROM tasks
+        WHERE plan_id = ?
+        AND status = 'DONE'
+        AND deleted_at IS NULL
+        `,
+        [planId]
+    );
+
+
+    // -----------------------------
+    // 지연(Task) 수
+    // 완료되지 않았고
+    // 마감일이 오늘보다 이전
+    // -----------------------------
+
+    const delayedCount = await get(
+        db,
+        `
+        SELECT COUNT(*) AS count
+        FROM tasks
+        WHERE plan_id = ?
+        AND status != 'DONE'
+        AND due_date IS NOT NULL
+        AND date(due_date) < date('now','localtime')
+        AND deleted_at IS NULL
+        `,
+        [planId]
+    );
+
+
+    // -----------------------------
+    // 막힘(Task) 수
+    // block_reason 이 있는 Task 개수
+    // -----------------------------
+
+    const blockedCount = await get(
+        db,
+        `
+        SELECT COUNT(DISTINCT e.task_id) AS count
+        FROM executions e
+        JOIN tasks t
+            ON e.task_id = t.id
+        WHERE
+            t.plan_id = ?
+            AND e.deleted_at IS NULL
+            AND block_reason IS NOT NULL
+            AND TRIM(block_reason) != ''
+        `,
+        [planId]
+    );
+
+
+    // -----------------------------
+    // 예상 시간
+    // -----------------------------
+
+    const estimatedTime = await get(
+        db,
+        `
+        SELECT
+            COALESCE(SUM(estimated_time),0)
+            AS total
+        FROM tasks
+        WHERE plan_id = ?
+        AND deleted_at IS NULL
+        `,
+        [planId]
+    );
+
+
+    // -----------------------------
+    // 실제 시간
+    // -----------------------------
+
+    const actualTime = await get(
+        db,
+        `
+        SELECT
+            COALESCE(SUM(e.executed_time),0)
+            AS total
+        FROM executions e
+        JOIN tasks t
+            ON e.task_id = t.id
+        WHERE
+            t.plan_id = ?
+            AND e.deleted_at IS NULL
+        `,
+        [planId]
+    );
+
+
+    return {
+
+        task_count:
+            taskCount.count,
+
+        completed_count:
+            completedCount.count,
+
+        delayed_count:
+            delayedCount.count,
+
+        blocked_count:
+            blockedCount.count,
+
+        estimated_time:
+            estimatedTime.total,
+
+        actual_time:
+            actualTime.total,
+
+        difference:
+            actualTime.total -
+            estimatedTime.total
+
+    };
+
+}
