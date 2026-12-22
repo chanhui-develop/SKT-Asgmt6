@@ -46,6 +46,32 @@ export default async function initDatabase(db) {
         await run(db, "BEGIN TRANSACTION;");
 
         //--------------------------------------------------
+        // users
+        //--------------------------------------------------
+
+        await run(db, `
+            CREATE TABLE IF NOT EXISTS users (
+
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                username TEXT NOT NULL UNIQUE,
+
+                password_hash TEXT NOT NULL,
+
+                created_at TEXT NOT NULL
+                    DEFAULT (datetime('now')),
+
+                updated_at TEXT NOT NULL
+                    DEFAULT (datetime('now')),
+
+                deleted_at TEXT DEFAULT NULL
+
+            );
+        `);
+
+        console.log("✅ users");
+
+        //--------------------------------------------------
         // plans
         //--------------------------------------------------
 
@@ -53,6 +79,8 @@ export default async function initDatabase(db) {
             CREATE TABLE IF NOT EXISTS plans (
 
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                user_id INTEGER NOT NULL,
 
                 title TEXT NOT NULL,
 
@@ -79,7 +107,11 @@ export default async function initDatabase(db) {
                 updated_at TEXT NOT NULL
                     DEFAULT (datetime('now')),
 
-                deleted_at TEXT DEFAULT NULL
+                deleted_at TEXT DEFAULT NULL,
+
+                FOREIGN KEY(user_id)
+                REFERENCES users(id)
+                ON DELETE CASCADE
 
             );
         `);
@@ -245,6 +277,11 @@ export default async function initDatabase(db) {
         //--------------------------------------------------
         // plans index
         //--------------------------------------------------
+        await run(db, `
+            CREATE INDEX IF NOT EXISTS idx_plans_user
+            ON plans(user_id);
+        `);
+        
 
         await run(db, `
             CREATE INDEX IF NOT EXISTS idx_plans_date
