@@ -7,6 +7,7 @@ import {
 } from "../services/executionService.js";
 
 
+
 /**
  * CREATE EXECUTION
  */
@@ -14,12 +15,17 @@ export async function createExecution(req, res) {
 
     try {
 
-        const execution = await createExecutionService(req.body);
+        const execution = await createExecutionService(
+            req.body,
+            req.session.userId
+        );
+
 
         return res.status(201).json({
             success: true,
             data: execution
         });
+
 
     } catch (error) {
 
@@ -31,6 +37,8 @@ export async function createExecution(req, res) {
     }
 
 }
+
+
 
 
 /**
@@ -40,12 +48,17 @@ export async function getExecutions(req, res) {
 
     try {
 
-        const executions = await getExecutionsService(req.query);
+        const executions = await getExecutionsService(
+            req.query,
+            req.session.userId
+        );
+
 
         return res.json({
             success: true,
             data: executions
         });
+
 
     } catch (error) {
 
@@ -59,6 +72,8 @@ export async function getExecutions(req, res) {
 }
 
 
+
+
 /**
  * GET EXECUTION BY ID
  */
@@ -66,12 +81,17 @@ export async function getExecutionById(req, res) {
 
     try {
 
-        const execution = await getExecutionByIdService(req.params.id);
+        const execution = await getExecutionByIdService(
+            req.params.id,
+            req.session.userId
+        );
+
 
         return res.json({
             success: true,
             data: execution
         });
+
 
     } catch (error) {
 
@@ -85,6 +105,8 @@ export async function getExecutionById(req, res) {
 }
 
 
+
+
 /**
  * UPDATE EXECUTION
  */
@@ -94,13 +116,16 @@ export async function updateExecution(req, res) {
 
         const changes = await updateExecutionService(
             req.params.id,
-            req.body
+            req.body,
+            req.session.userId
         );
+
 
         return res.json({
             success: true,
             changes
         });
+
 
     } catch (error) {
 
@@ -114,6 +139,8 @@ export async function updateExecution(req, res) {
 }
 
 
+
+
 /**
  * DELETE EXECUTION
  */
@@ -122,13 +149,16 @@ export async function deleteExecution(req, res) {
     try {
 
         const changes = await deleteExecutionService(
-            req.params.id
+            req.params.id,
+            req.session.userId
         );
+
 
         return res.json({
             success: true,
             changes
         });
+
 
     } catch (error) {
 

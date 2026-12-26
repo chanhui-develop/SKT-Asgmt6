@@ -1,6 +1,8 @@
 import { run, get, all } from "../utils/sqlite.js";
 import { getDatabase } from "../config/database.js";
 
+
+
 /**
  * CREATE EXECUTION
  */
@@ -8,8 +10,8 @@ export async function createExecution(data) {
 
     const db = getDatabase();
 
-    const sql = `
 
+    const sql = `
         INSERT INTO executions
         (
             task_id,
@@ -22,8 +24,8 @@ export async function createExecution(data) {
         )
 
         VALUES (?, ?, ?, ?, ?, ?, ?)
-
     `;
+
 
     const result = await run(
         db,
@@ -39,16 +41,27 @@ export async function createExecution(data) {
         ]
     );
 
+
     return result.id;
+
 }
+
+
 
 
 /**
  * GET EXECUTIONS
+ *
+ * 로그인 사용자 소유 Execution만 조회
  */
-export async function getExecutions(filters = {}) {
+export async function getExecutions(
+    filters = {},
+    userId
+) {
 
     const db = getDatabase();
+
+
 
     let sql = `
 
@@ -71,16 +84,26 @@ export async function getExecutions(filters = {}) {
         ON executions.task_id = tasks.id
 
 
+
         LEFT JOIN plans
 
         ON tasks.plan_id = plans.id
 
 
+
         WHERE executions.deleted_at IS NULL
+
+        AND plans.user_id = ?
 
     `;
 
-    const params = [];
+
+
+    const params = [
+        userId
+    ];
+
+
 
 
     if (filters.task_id) {
@@ -91,9 +114,14 @@ export async function getExecutions(filters = {}) {
 
         `;
 
-        params.push(filters.task_id);
+
+        params.push(
+            filters.task_id
+        );
 
     }
+
+
 
 
     sql += `
@@ -101,6 +129,7 @@ export async function getExecutions(filters = {}) {
         ORDER BY executions.created_at DESC
 
     `;
+
 
 
     return await all(
@@ -112,12 +141,17 @@ export async function getExecutions(filters = {}) {
 }
 
 
+
+
+
 /**
  * GET EXECUTION BY ID
  */
 export async function getExecutionById(id) {
 
     const db = getDatabase();
+
+
 
     const sql = `
 
@@ -131,28 +165,40 @@ export async function getExecutionById(id) {
 
     `;
 
+
+
     return await get(
         db,
         sql,
-        [id]
+        [
+            id
+        ]
     );
 
 }
 
 
+
+
+
 /**
  * UPDATE EXECUTION
  */
-export async function updateExecution(id, data) {
+export async function updateExecution(
+    id,
+    data
+) {
 
     const db = getDatabase();
+
+
 
     const sql = `
 
         UPDATE executions
 
         SET
-            
+
             started_at = COALESCE(?, started_at),
 
             ended_at = COALESCE(?, ended_at),
@@ -163,37 +209,53 @@ export async function updateExecution(id, data) {
 
             memo = COALESCE(?, memo)
 
+
         WHERE id = ?
 
         AND deleted_at IS NULL
 
     `;
 
+
+
     const result = await run(
         db,
         sql,
         [
             data.started_at,
+
             data.ended_at,
+
             data.executed_time,
+
             data.block_reason,
+
             data.memo,
+
             id
         ]
     );
+
+
 
     return result.changes;
 
 }
 
 
+
+
+
 /**
  * DELETE EXECUTION
+ *
  * Soft Delete
  */
 export async function deleteExecution(id) {
 
     const db = getDatabase();
+
+
 
     const sql = `
 
@@ -203,29 +265,43 @@ export async function deleteExecution(id) {
 
             deleted_at = datetime('now')
 
+
         WHERE id = ?
 
         AND deleted_at IS NULL
 
     `;
 
+
+
     const result = await run(
         db,
         sql,
-        [id]
+        [
+            id
+        ]
     );
+
+
 
     return result.changes;
 
 }
 
+
+
+
+
 /**
  * Task별 Execution 조회
  */
-
-export async function getExecutionsByTaskId(taskId) {
+export async function getExecutionsByTaskId(
+    taskId
+) {
 
     const db = getDatabase();
+
+
 
     const sql = `
 
@@ -244,9 +320,11 @@ export async function getExecutionsByTaskId(taskId) {
         ON executions.task_id = tasks.id
 
 
+
         WHERE executions.task_id = ?
 
         AND executions.deleted_at IS NULL
+
 
 
         ORDER BY executions.created_at DESC
@@ -254,10 +332,13 @@ export async function getExecutionsByTaskId(taskId) {
     `;
 
 
+
     return await all(
         db,
         sql,
-        [taskId]
+        [
+            taskId
+        ]
     );
 
 }

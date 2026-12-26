@@ -8,7 +8,11 @@ import {
     deleteExecution
 } from "../controllers/executionController.js";
 
+import { authMiddleware } from "../middlewares/authMiddleware.js";
+
+
 const router = express.Router();
+
 
 
 /**
@@ -16,8 +20,10 @@ const router = express.Router();
  */
 router.post(
     "/",
+    authMiddleware,
     createExecution
 );
+
 
 
 /**
@@ -25,8 +31,10 @@ router.post(
  */
 router.get(
     "/",
+    authMiddleware,
     getExecutions
 );
+
 
 
 /**
@@ -34,8 +42,10 @@ router.get(
  */
 router.get(
     "/:id",
+    authMiddleware,
     getExecutionById
 );
+
 
 
 /**
@@ -43,8 +53,10 @@ router.get(
  */
 router.put(
     "/:id",
+    authMiddleware,
     updateExecution
 );
+
 
 
 /**
@@ -52,8 +64,10 @@ router.put(
  */
 router.delete(
     "/:id",
+    authMiddleware,
     deleteExecution
 );
+
 
 
 export default router;
