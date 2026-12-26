@@ -9,6 +9,9 @@ import {
     getReflectionSummary
 } from "../controllers/reflectionController.js";
 
+import { authMiddleware } from "../middlewares/authMiddleware.js";
+
+
 const router = express.Router();
 
 
@@ -17,6 +20,7 @@ const router = express.Router();
  */
 router.post(
     "/",
+    authMiddleware,
     createReflection
 );
 
@@ -26,23 +30,27 @@ router.post(
  */
 router.get(
     "/",
+    authMiddleware,
     getReflections
 );
 
+
 /**
- * GET /summary/:planId
- * Reflection Summary
+ * GET REFLECTION SUMMARY
  */
 router.get(
     "/summary/:planId",
+    authMiddleware,
     getReflectionSummary
 );
+
 
 /**
  * GET REFLECTION BY ID
  */
 router.get(
     "/:id",
+    authMiddleware,
     getReflectionById
 );
 
@@ -52,6 +60,7 @@ router.get(
  */
 router.put(
     "/:id",
+    authMiddleware,
     updateReflection
 );
 
@@ -61,6 +70,7 @@ router.put(
  */
 router.delete(
     "/:id",
+    authMiddleware,
     deleteReflection
 );
 

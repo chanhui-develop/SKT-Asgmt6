@@ -9,6 +9,7 @@ export async function createReflection(data) {
 
     const db = getDatabase();
 
+
     const sql = `
         INSERT INTO reflections
         (
@@ -17,8 +18,10 @@ export async function createReflection(data) {
             reflection,
             improvement
         )
+
         VALUES (?, ?, ?, ?)
     `;
+
 
     const result = await run(
         db,
@@ -31,29 +34,45 @@ export async function createReflection(data) {
         ]
     );
 
+
     return result.id;
 
 }
 
 
+
 /**
  * GET REFLECTIONS
+ *
+ * 로그인 사용자 소유 Reflection 조회
  */
-export async function getReflections() {
+export async function getReflections(
+    userId
+) {
 
     const db = getDatabase();
 
+
     const sql = `
         SELECT
+
             reflections.*,
+
             plans.title AS plan_title
+
 
         FROM reflections
 
+
         JOIN plans
+
         ON reflections.plan_id = plans.id
 
+
         WHERE reflections.deleted_at IS NULL
+
+        AND plans.user_id = ?
+
 
         ORDER BY reflections.created_at DESC
     `;
@@ -61,33 +80,64 @@ export async function getReflections() {
 
     return await all(
         db,
-        sql
+        sql,
+        [
+            userId
+        ]
     );
 
 }
+
 
 
 /**
  * GET REFLECTION BY ID
+ *
+ * Ownership 검증 포함
  */
-export async function getReflectionById(id) {
+export async function getReflectionById(
+    id,
+    userId
+) {
 
     const db = getDatabase();
 
+
     const sql = `
-        SELECT *
+        SELECT
+
+            reflections.*
+
+
         FROM reflections
-        WHERE id = ?
-        AND deleted_at IS NULL
+
+
+        JOIN plans
+
+        ON reflections.plan_id = plans.id
+
+
+        WHERE reflections.id = ?
+
+        AND plans.user_id = ?
+
+        AND reflections.deleted_at IS NULL
     `;
+
 
     return await get(
         db,
         sql,
-        [id]
+        [
+            id,
+            userId
+        ]
     );
 
 }
+
+
+
 /**
  * UPDATE REFLECTION
  */
@@ -98,47 +148,68 @@ export async function updateReflection(
 
     const db = getDatabase();
 
+
     const sql = `
         UPDATE reflections
 
         SET
 
-            achievement_rate = COALESCE(?, achievement_rate),
+            achievement_rate = COALESCE(
+                ?,
+                achievement_rate
+            ),
 
-            reflection = COALESCE(?, reflection),
+            reflection = COALESCE(
+                ?,
+                reflection
+            ),
 
-            improvement = COALESCE(?, improvement),
+            improvement = COALESCE(
+                ?,
+                improvement
+            ),
 
             updated_at = datetime('now')
+
 
         WHERE id = ?
 
         AND deleted_at IS NULL
     `;
 
+
     const result = await run(
         db,
         sql,
         [
             data.achievement_rate,
+
             data.reflection,
+
             data.improvement,
+
             id
         ]
     );
+
 
     return result.changes;
 
 }
 
 
+
 /**
  * DELETE REFLECTION
+ *
  * Soft Delete
  */
-export async function deleteReflection(id) {
+export async function deleteReflection(
+    id
+) {
 
     const db = getDatabase();
+
 
     const sql = `
         UPDATE reflections
@@ -149,31 +220,46 @@ export async function deleteReflection(id) {
 
             updated_at = datetime('now')
 
+
         WHERE id = ?
 
         AND deleted_at IS NULL
     `;
 
+
     const result = await run(
         db,
         sql,
-        [id]
+        [
+            id
+        ]
     );
+
 
     return result.changes;
 
 }
+
+
+
 /**
  * GET REFLECTION BY PLAN ID
  */
-export async function getReflectionByPlanId(planId) {
+export async function getReflectionByPlanId(
+    planId
+) {
 
     const db = getDatabase();
 
+
     const sql = `
         SELECT *
+
         FROM reflections
+
+
         WHERE plan_id = ?
+
         AND deleted_at IS NULL
     `;
 
@@ -181,134 +267,169 @@ export async function getReflectionByPlanId(planId) {
     return await get(
         db,
         sql,
-        [planId]
+        [
+            planId
+        ]
     );
 
 }
 
+
+
 /**
- * ======================================================
  * GET REFLECTION SUMMARY
- * ======================================================
  */
-export async function getReflectionSummary(planId) {
+export async function getReflectionSummary(
+    planId
+) {
 
     const db = getDatabase();
 
-
-    // -----------------------------
-    // 계획(Task) 수
-    // -----------------------------
 
     const taskCount = await get(
         db,
         `
         SELECT COUNT(*) AS count
+
         FROM tasks
+
         WHERE plan_id = ?
+
         AND deleted_at IS NULL
         `,
-        [planId]
+        [
+            planId
+        ]
     );
 
 
-    // -----------------------------
-    // 완료(Task) 수
-    // -----------------------------
 
     const completedCount = await get(
         db,
         `
         SELECT COUNT(*) AS count
+
         FROM tasks
+
         WHERE plan_id = ?
+
         AND status = 'DONE'
+
         AND deleted_at IS NULL
         `,
-        [planId]
+        [
+            planId
+        ]
     );
 
 
-    // -----------------------------
-    // 지연(Task) 수
-    // 완료되지 않았고
-    // 마감일이 오늘보다 이전
-    // -----------------------------
 
     const delayedCount = await get(
         db,
         `
         SELECT COUNT(*) AS count
+
         FROM tasks
+
         WHERE plan_id = ?
+
         AND status != 'DONE'
+
         AND due_date IS NOT NULL
-        AND date(due_date) < date('now','localtime')
+
+        AND date(due_date)
+            < date('now','localtime')
+
         AND deleted_at IS NULL
         `,
-        [planId]
+        [
+            planId
+        ]
     );
 
 
-    // -----------------------------
-    // 막힘(Task) 수
-    // block_reason 이 있는 Task 개수
-    // -----------------------------
 
     const blockedCount = await get(
         db,
         `
         SELECT COUNT(DISTINCT e.task_id) AS count
+
         FROM executions e
+
+
         JOIN tasks t
-            ON e.task_id = t.id
-        WHERE
-            t.plan_id = ?
-            AND e.deleted_at IS NULL
-            AND block_reason IS NOT NULL
-            AND TRIM(block_reason) != ''
+
+        ON e.task_id = t.id
+
+
+        WHERE t.plan_id = ?
+
+        AND e.deleted_at IS NULL
+
+        AND block_reason IS NOT NULL
+
+        AND TRIM(block_reason) != ''
         `,
-        [planId]
+        [
+            planId
+        ]
     );
 
 
-    // -----------------------------
-    // 예상 시간
-    // -----------------------------
 
     const estimatedTime = await get(
         db,
         `
         SELECT
-            COALESCE(SUM(estimated_time),0)
-            AS total
+
+            COALESCE(
+                SUM(estimated_time),
+                0
+            ) AS total
+
+
         FROM tasks
+
+
         WHERE plan_id = ?
+
         AND deleted_at IS NULL
         `,
-        [planId]
+        [
+            planId
+        ]
     );
 
 
-    // -----------------------------
-    // 실제 시간
-    // -----------------------------
 
     const actualTime = await get(
         db,
         `
         SELECT
-            COALESCE(SUM(e.executed_time),0)
-            AS total
+
+            COALESCE(
+                SUM(e.executed_time),
+                0
+            ) AS total
+
+
         FROM executions e
+
+
         JOIN tasks t
-            ON e.task_id = t.id
-        WHERE
-            t.plan_id = ?
-            AND e.deleted_at IS NULL
+
+        ON e.task_id = t.id
+
+
+        WHERE t.plan_id = ?
+
+        AND e.deleted_at IS NULL
         `,
-        [planId]
+        [
+            planId
+        ]
     );
+
 
 
     return {
@@ -316,20 +437,26 @@ export async function getReflectionSummary(planId) {
         task_count:
             taskCount.count,
 
+
         completed_count:
             completedCount.count,
+
 
         delayed_count:
             delayedCount.count,
 
+
         blocked_count:
             blockedCount.count,
+
 
         estimated_time:
             estimatedTime.total,
 
+
         actual_time:
             actualTime.total,
+
 
         difference:
             actualTime.total -

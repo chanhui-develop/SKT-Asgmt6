@@ -15,9 +15,12 @@ export async function createReflection(req, res) {
 
     try {
 
-        const reflection = await createReflectionService(
-            req.body
-        );
+        const reflection =
+            await createReflectionService(
+                req.body,
+                req.session.userId
+            );
+
 
         return res.status(201).json({
 
@@ -27,14 +30,14 @@ export async function createReflection(req, res) {
 
         });
 
-    }
-    catch (error) {
+
+    } catch(error) {
 
         return res.status(400).json({
 
-            success: false,
+            success:false,
 
-            message: error.message
+            message:error.message
 
         });
 
@@ -50,24 +53,28 @@ export async function getReflections(req, res) {
 
     try {
 
-        const reflections = await getReflectionsService();
+        const reflections =
+            await getReflectionsService(
+                req.session.userId
+            );
+
 
         return res.json({
 
-            success: true,
+            success:true,
 
-            data: reflections
+            data:reflections
 
         });
 
-    }
-    catch (error) {
+
+    } catch(error) {
 
         return res.status(400).json({
 
-            success: false,
+            success:false,
 
-            message: error.message
+            message:error.message
 
         });
 
@@ -79,30 +86,33 @@ export async function getReflections(req, res) {
 /**
  * GET REFLECTION BY ID
  */
-export async function getReflectionById(req, res) {
+export async function getReflectionById(req,res){
 
-    try {
+    try{
 
-        const reflection = await getReflectionByIdService(
-            req.params.id
-        );
+        const reflection =
+            await getReflectionByIdService(
+                req.params.id,
+                req.session.userId
+            );
+
 
         return res.json({
 
-            success: true,
+            success:true,
 
-            data: reflection
+            data:reflection
 
         });
 
-    }
-    catch (error) {
+
+    }catch(error){
 
         return res.status(404).json({
 
-            success: false,
+            success:false,
 
-            message: error.message
+            message:error.message
 
         });
 
@@ -114,31 +124,34 @@ export async function getReflectionById(req, res) {
 /**
  * UPDATE REFLECTION
  */
-export async function updateReflection(req, res) {
+export async function updateReflection(req,res){
 
-    try {
+    try{
 
-        const changes = await updateReflectionService(
-            req.params.id,
-            req.body
-        );
+        const changes =
+            await updateReflectionService(
+                req.params.id,
+                req.body,
+                req.session.userId
+            );
+
 
         return res.json({
 
-            success: true,
+            success:true,
 
             changes
 
         });
 
-    }
-    catch (error) {
+
+    }catch(error){
 
         return res.status(400).json({
 
-            success: false,
+            success:false,
 
-            message: error.message
+            message:error.message
 
         });
 
@@ -150,30 +163,33 @@ export async function updateReflection(req, res) {
 /**
  * DELETE REFLECTION
  */
-export async function deleteReflection(req, res) {
+export async function deleteReflection(req,res){
 
-    try {
+    try{
 
-        const changes = await deleteReflectionService(
-            req.params.id
-        );
+        const changes =
+            await deleteReflectionService(
+                req.params.id,
+                req.session.userId
+            );
+
 
         return res.json({
 
-            success: true,
+            success:true,
 
             changes
 
         });
 
-    }
-    catch (error) {
+
+    }catch(error){
 
         return res.status(400).json({
 
-            success: false,
+            success:false,
 
-            message: error.message
+            message:error.message
 
         });
 
@@ -181,49 +197,37 @@ export async function deleteReflection(req, res) {
 
 }
 
+
 /**
- * ======================================================
- * GET /api/reflections/summary/:planId
- * Reflection Summary
- * ======================================================
+ * GET REFLECTION SUMMARY
  */
+export async function getReflectionSummary(req,res){
 
-export async function getReflectionSummary(req, res) {
-
-
-    try {
-
+    try{
 
         const summary =
             await getReflectionSummaryService(
-                req.params.planId
+                req.params.planId,
+                req.session.userId
             );
 
 
         return res.status(200).json({
 
-            success: true,
+            success:true,
 
-            data: summary
+            data:summary
 
         });
 
 
-    } catch(error) {
-
-
-        console.error(
-            "Get Reflection Summary Error:",
-            error
-        );
-
+    }catch(error){
 
         return res.status(400).json({
 
-            success: false,
+            success:false,
 
-            message:
-                error.message
+            message:error.message
 
         });
 
