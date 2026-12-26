@@ -7,7 +7,6 @@ import {
 } from "../services/planService.js";
 
 
-
 /**
  * POST /api/plans
  * Plan 생성
@@ -16,8 +15,13 @@ export async function createPlan(req, res) {
 
     try {
 
+        const userId = req.session.userId;
+
         const plan =
-            await createPlanService(req.body);
+            await createPlanService(
+                userId,
+                req.body
+            );
 
 
         return res.status(201).json({
@@ -59,8 +63,10 @@ export async function getPlans(req, res) {
 
     try {
 
+        const userId = req.session.userId;
+
         const plans =
-            await getPlansService();
+            await getPlansService(userId);
 
 
         return res.status(200).json({
@@ -102,9 +108,12 @@ export async function getPlanById(req, res) {
 
     try {
 
+        const userId = req.session.userId;
+
         const plan =
             await getPlanByIdService(
-                req.params.id
+                req.params.id,
+                userId
             );
 
 
@@ -151,6 +160,8 @@ export async function getPlanById(req, res) {
 
 }
 
+
+
 /**
  * PUT /api/plans/:id
  * Plan 수정
@@ -159,9 +170,12 @@ export async function updatePlan(req, res) {
 
     try {
 
+        const userId = req.session.userId;
+
         const updatedPlan =
             await updatePlanService(
                 req.params.id,
+                userId,
                 req.body
             );
 
@@ -195,6 +209,8 @@ export async function updatePlan(req, res) {
 
 }
 
+
+
 /**
  * DELETE /api/plans/:id
  * Plan Soft Delete
@@ -203,8 +219,11 @@ export async function deletePlan(req, res) {
 
     try {
 
+        const userId = req.session.userId;
+
         await deletePlanService(
-            req.params.id
+            req.params.id,
+            userId
         );
 
 

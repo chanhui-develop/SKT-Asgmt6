@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import cors from "cors";
 import session from "express-session";
@@ -11,8 +14,8 @@ import reflectionRoutes from "./routes/reflectionRoutes.js";
 import exportRoutes from "./routes/exportRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 
-import notFound from "./middleware/notFound.js";
-import errorHandler from "./middleware/errorHandler.js";
+import notFound from "./middlewares/notFound.js";
+import errorHandler from "./middlewares/errorHandler.js";
 
 const SQLiteStore = SQLiteStoreFactory(session);
 
@@ -23,6 +26,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
+
+console.log("SESSION_SECRET =", process.env.SESSION_SECRET);
 
 app.use(
     session({

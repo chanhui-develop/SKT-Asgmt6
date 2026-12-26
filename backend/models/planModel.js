@@ -1,16 +1,12 @@
 import { run, get, all } from "../utils/sqlite.js";
 import { getDatabase } from "../config/database.js";
 
-
-
 /**
  * Plan 생성
  */
-export async function createPlan(planData) {
-
+export async function createPlan(userId, planData) {
 
     const db = getDatabase();
-
 
     const {
         title,
@@ -21,16 +17,12 @@ export async function createPlan(planData) {
         success_criteria = "",
         estimated_time = 0,
         priority = 2
-
     } = planData;
 
-
-
     const sql = `
-
         INSERT INTO plans
-
         (
+            user_id,
             title,
             description,
             planned_date,
@@ -40,17 +32,14 @@ export async function createPlan(planData) {
             estimated_time,
             priority
         )
-
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
-
-
 
     const result = await run(
         db,
         sql,
         [
+            userId,
             title,
             description,
             planned_date,
@@ -62,28 +51,21 @@ export async function createPlan(planData) {
         ]
     );
 
-
-
-    return await getPlanById(result.id);
+    return await getPlanById(result.id, userId);
 
 }
-
-
 
 /**
  * Plan 단일 조회
  */
-export async function getPlanById(id) {
-
+export async function getPlanById(id, userId) {
 
     const db = getDatabase();
 
-
     const sql = `
-
         SELECT
-
             id,
+            user_id,
             title,
             description,
             planned_date,
@@ -98,40 +80,31 @@ export async function getPlanById(id) {
 
         FROM plans
 
-        WHERE id = ?
-
-        AND deleted_at IS NULL
-
+        WHERE
+            id = ?
+            AND user_id = ?
+            AND deleted_at IS NULL
     `;
-
-
 
     return await get(
         db,
         sql,
-        [id]
+        [id, userId]
     );
 
 }
 
-
-
-
-
 /**
  * Plan 전체 조회
  */
-export async function getPlans() {
-
+export async function getPlans(userId) {
 
     const db = getDatabase();
 
-
     const sql = `
-
         SELECT
-
             id,
+            user_id,
             title,
             description,
             planned_date,
@@ -146,17 +119,17 @@ export async function getPlans() {
 
         FROM plans
 
-        WHERE deleted_at IS NULL
+        WHERE
+            user_id = ?
+            AND deleted_at IS NULL
 
         ORDER BY created_at DESC
-
     `;
-
-
 
     return await all(
         db,
-        sql
+        sql,
+        [userId]
     );
 
 }
@@ -194,15 +167,10 @@ export async function createPlanHistory(historyData) {
 
 }
 
-
-
-/**
- * Plan 수정
- */
 /**
  * UPDATE PLAN
  */
-export async function updatePlan(id, data) {
+export async function updatePlan(id, userId, data) {
 
     const db = getDatabase();
 
@@ -228,9 +196,10 @@ export async function updatePlan(id, data) {
 
             updated_at = datetime('now')
 
-        WHERE id = ?
-
-        AND deleted_at IS NULL
+        WHERE
+            id = ?
+            AND user_id = ?
+            AND deleted_at IS NULL
     `;
 
     const result = await run(
@@ -245,7 +214,8 @@ export async function updatePlan(id, data) {
             data.success_criteria,
             data.estimated_time,
             data.priority,
-            id
+            id,
+            userId
         ]
     );
 
@@ -253,53 +223,35 @@ export async function updatePlan(id, data) {
 
 }
 
-
-
-
 /**
  * Plan Soft Delete
  */
-export async function deletePlan(id) {
-
+export async function deletePlan(id, userId) {
 
     const db = getDatabase();
 
-
-
     const sql = `
-
         UPDATE plans
 
         SET
-
             deleted_at = CURRENT_TIMESTAMP,
-
             updated_at = CURRENT_TIMESTAMP
 
-
-        WHERE id = ?
-
-        AND deleted_at IS NULL
-
+        WHERE
+            id = ?
+            AND user_id = ?
+            AND deleted_at IS NULL
     `;
-
-
 
     const result = await run(
         db,
         sql,
-        [id]
+        [id, userId]
     );
 
-
-
-    if(result.changes === 0){
-
+    if (result.changes === 0) {
         return null;
-
     }
-
-
 
     return true;
 

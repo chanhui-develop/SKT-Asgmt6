@@ -8,7 +8,7 @@ import {
 } from "../models/planModel.js";
 
 
-export async function createPlanService(planData) {
+export async function createPlanService(userId, planData) {
 
     const {
         title,
@@ -79,21 +79,21 @@ export async function createPlanService(planData) {
     };
 
 
-    return await createPlan(normalizedData);
+    return await createPlan(userId, normalizedData);
 
 }
 
 
 
-export async function getPlansService() {
+export async function getPlansService(userId) {
 
-    return await getPlans();
+    return await getPlans(userId);
 
 }
 
 
 
-export async function getPlanByIdService(id) {
+export async function getPlanByIdService(id, userId) {
 
     if (!id) {
 
@@ -104,14 +104,16 @@ export async function getPlanByIdService(id) {
     }
 
 
-    return await getPlanById(id);
+    return await getPlanById(id, userId);
 
 }
 
+
+
 /**
- * 
+ *
  */
-export async function updatePlanService(id, planData) {
+export async function updatePlanService(id, userId, planData) {
 
     if (!id) {
 
@@ -123,7 +125,7 @@ export async function updatePlanService(id, planData) {
 
 
     const existingPlan =
-        await getPlanById(id);
+        await getPlanById(id, userId);
 
 
     if (!existingPlan) {
@@ -190,15 +192,18 @@ export async function updatePlanService(id, planData) {
 
     return await updatePlan(
         id,
+        userId,
         updatedData
     );
 
 }
 
+
+
 /**
  * Plan 삭제 Service
  */
-export async function deletePlanService(id) {
+export async function deletePlanService(id, userId) {
 
     if (!id) {
 
@@ -210,7 +215,7 @@ export async function deletePlanService(id) {
 
 
     const existingPlan =
-        await getPlanById(id);
+        await getPlanById(id, userId);
 
 
     if (!existingPlan) {
@@ -222,6 +227,6 @@ export async function deletePlanService(id) {
     }
 
 
-    return await deletePlan(id);
+    return await deletePlan(id, userId);
 
 }

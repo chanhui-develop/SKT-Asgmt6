@@ -20,8 +20,7 @@ import {
  * ======================================================
  */
 
-export async function createTaskService(data) {
-
+export async function createTaskService(userId, data) {
 
     if (!data.plan_id) {
 
@@ -30,7 +29,6 @@ export async function createTaskService(data) {
         );
 
     }
-
 
     if (!data.title) {
 
@@ -51,13 +49,14 @@ export async function createTaskService(data) {
 
     }
 
-    // Plan 존재 확인
-
+    /**
+     * Plan 존재 여부 + 사용자 소유 확인
+     */
     const plan =
         await getPlanById(
-            data.plan_id
+            data.plan_id,
+            userId
         );
-
 
     if (!plan) {
 
@@ -67,18 +66,13 @@ export async function createTaskService(data) {
 
     }
 
-
-
     validatePriority(
         data.priority
     );
 
-
     validateStatus(
         data.status
     );
-
-
 
     return await createTask(data);
 
@@ -92,10 +86,10 @@ export async function createTaskService(data) {
  * ======================================================
  */
 
-export async function getTasksService(filters) {
-
+export async function getTasksService(userId, filters) {
 
     return await getTasks(
+        userId,
         filters
     );
 
@@ -109,12 +103,16 @@ export async function getTasksService(filters) {
  * ======================================================
  */
 
-export async function getTaskByIdService(id) {
-
+export async function getTaskByIdService(
+    id,
+    userId
+) {
 
     const task =
-        await getTaskById(id);
-
+        await getTaskById(
+            id,
+            userId
+        );
 
     if (!task) {
 
@@ -123,7 +121,6 @@ export async function getTaskByIdService(id) {
         );
 
     }
-
 
     return task;
 
@@ -139,13 +136,15 @@ export async function getTaskByIdService(id) {
 
 export async function updateTaskService(
     id,
+    userId,
     data
 ) {
 
-
     const task =
-        await getTaskById(id);
-
+        await getTaskById(
+            id,
+            userId
+        );
 
     if (!task) {
 
@@ -155,12 +154,9 @@ export async function updateTaskService(
 
     }
 
-
-
     validatePriority(
         data.priority
     );
-
 
     validateStatus(
         data.status
@@ -183,7 +179,6 @@ export async function updateTaskService(
             data
         );
 
-
     return result;
 
 }
@@ -196,12 +191,16 @@ export async function updateTaskService(
  * ======================================================
  */
 
-export async function deleteTaskService(id) {
-
+export async function deleteTaskService(
+    id,
+    userId
+) {
 
     const task =
-        await getTaskById(id);
-
+        await getTaskById(
+            id,
+            userId
+        );
 
     if (!task) {
 
@@ -210,7 +209,6 @@ export async function deleteTaskService(id) {
         );
 
     }
-
 
     return await deleteTask(id);
 
@@ -224,9 +222,7 @@ export async function deleteTaskService(id) {
  * ======================================================
  */
 
-
 function validatePriority(priority) {
-
 
     if (
         priority === undefined ||
@@ -237,13 +233,11 @@ function validatePriority(priority) {
 
     }
 
-
     const allowed = [
         1,
         2,
         3
     ];
-
 
     if (
         !allowed.includes(
@@ -263,7 +257,6 @@ function validatePriority(priority) {
 
 function validateStatus(status) {
 
-
     if (
         status === undefined ||
         status === null
@@ -272,7 +265,6 @@ function validateStatus(status) {
         return;
 
     }
-
 
     const allowed = [
 
@@ -283,8 +275,6 @@ function validateStatus(status) {
         "DONE"
 
     ];
-
-
 
     if (
         !allowed.includes(status)

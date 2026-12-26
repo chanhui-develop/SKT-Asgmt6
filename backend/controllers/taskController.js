@@ -1,6 +1,5 @@
 // backend/controllers/taskController.js
 
-
 import {
     createTaskService,
     getTasksService,
@@ -8,7 +7,6 @@ import {
     updateTaskService,
     deleteTaskService
 } from "../services/taskService.js";
-
 
 
 /**
@@ -20,15 +18,15 @@ import {
 
 export async function createTask(req, res) {
 
-
     try {
 
+        const userId = req.session.userId;
 
         const taskId =
             await createTaskService(
+                userId,
                 req.body
             );
-
 
         return res.status(201).json({
 
@@ -45,15 +43,12 @@ export async function createTask(req, res) {
 
         });
 
-
     } catch(error) {
-
 
         console.error(
             "Create Task Error:",
             error
         );
-
 
         return res.status(400).json({
 
@@ -71,7 +66,6 @@ export async function createTask(req, res) {
 
 
 
-
 /**
  * ======================================================
  * GET /api/tasks
@@ -81,15 +75,15 @@ export async function createTask(req, res) {
 
 export async function getTasks(req, res) {
 
-
     try {
 
+        const userId = req.session.userId;
 
         const tasks =
             await getTasksService(
+                userId,
                 req.query
             );
-
 
         return res.status(200).json({
 
@@ -99,16 +93,12 @@ export async function getTasks(req, res) {
 
         });
 
-
-
     } catch(error) {
-
 
         console.error(
             "Get Tasks Error:",
             error
         );
-
 
         return res.status(500).json({
 
@@ -126,7 +116,6 @@ export async function getTasks(req, res) {
 
 
 
-
 /**
  * ======================================================
  * GET /api/tasks/:id
@@ -136,15 +125,15 @@ export async function getTasks(req, res) {
 
 export async function getTaskById(req, res) {
 
-
     try {
 
+        const userId = req.session.userId;
 
         const task =
             await getTaskByIdService(
-                req.params.id
+                req.params.id,
+                userId
             );
-
 
         return res.status(200).json({
 
@@ -154,16 +143,12 @@ export async function getTaskById(req, res) {
 
         });
 
-
-
     } catch(error) {
-
 
         console.error(
             "Get Task Error:",
             error
         );
-
 
         return res.status(404).json({
 
@@ -181,7 +166,6 @@ export async function getTaskById(req, res) {
 
 
 
-
 /**
  * ======================================================
  * PUT /api/tasks/:id
@@ -191,20 +175,20 @@ export async function getTaskById(req, res) {
 
 export async function updateTask(req, res) {
 
-
     try {
 
+        const userId = req.session.userId;
 
         const result =
             await updateTaskService(
 
                 req.params.id,
 
+                userId,
+
                 req.body
 
             );
-
-
 
         return res.status(200).json({
 
@@ -221,16 +205,12 @@ export async function updateTask(req, res) {
 
         });
 
-
-
     } catch(error) {
-
 
         console.error(
             "Update Task Error:",
             error
         );
-
 
         return res.status(400).json({
 
@@ -248,7 +228,6 @@ export async function updateTask(req, res) {
 
 
 
-
 /**
  * ======================================================
  * DELETE /api/tasks/:id
@@ -258,15 +237,17 @@ export async function updateTask(req, res) {
 
 export async function deleteTask(req, res) {
 
-
     try {
 
+        const userId = req.session.userId;
 
         await deleteTaskService(
-            req.params.id
+
+            req.params.id,
+
+            userId
+
         );
-
-
 
         return res.status(200).json({
 
@@ -277,16 +258,12 @@ export async function deleteTask(req, res) {
 
         });
 
-
-
     } catch(error) {
-
 
         console.error(
             "Delete Task Error:",
             error
         );
-
 
         return res.status(400).json({
 

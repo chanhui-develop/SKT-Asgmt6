@@ -1,22 +1,15 @@
 import { run, get, all } from "../utils/sqlite.js";
 import { getDatabase } from "../config/database.js";
 
-
-
 /**
  * CREATE TASK
  */
 export async function createTask(data) {
 
-
     const db = getDatabase();
 
-
-
     const sql = `
-
         INSERT INTO tasks
-
         (
             plan_id,
             title,
@@ -28,12 +21,8 @@ export async function createTask(data) {
             status,
             order_no
         )
-
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-
     `;
-
-
 
     const result = await run(
         db,
@@ -51,115 +40,85 @@ export async function createTask(data) {
         ]
     );
 
-
-
     return result.id;
-
 }
-
-
-
-
 
 /**
  * GET TASKS
  */
-export async function getTasks(filters = {}) {
-
+export async function getTasks(userId, filters = {}) {
 
     const db = getDatabase();
 
-
-
     let sql = `
-
         SELECT
-
             tasks.*,
-
             plans.title AS plan_title
-
 
         FROM tasks
 
-
         JOIN plans
-
         ON tasks.plan_id = plans.id
 
-
-        WHERE tasks.deleted_at IS NULL
-
+        WHERE
+            plans.user_id = ?
+        AND
+            tasks.deleted_at IS NULL
     `;
 
+    const params = [userId];
 
-
-    const params = [];
-
-
-
-    if(filters.plan_id){
+    if (filters.plan_id) {
 
         sql += `
-            AND plan_id = ?
+            AND tasks.plan_id = ?
         `;
 
-        params.push(
-            filters.plan_id
-        );
+        params.push(filters.plan_id);
 
     }
 
-
-
-    if(filters.status){
+    if (filters.status) {
 
         sql += `
-            AND status = ?
+            AND tasks.status = ?
         `;
 
-
-        params.push(
-            filters.status
-        );
+        params.push(filters.status);
 
     }
 
     if (filters.keyword) {
 
         sql += `
-            AND title LIKE ?
+            AND tasks.title LIKE ?
         `;
 
-        params.push(
-            `%${filters.keyword}%`
-        );
+        params.push(`%${filters.keyword}%`);
 
     }
 
     if (filters.sort === "priority") {
 
         sql += `
-            ORDER BY priority ASC, created_at DESC
+            ORDER BY tasks.priority ASC, tasks.created_at DESC
         `;
 
     }
     else if (filters.sort === "due_date") {
 
         sql += `
-            ORDER BY due_date ASC, created_at DESC
+            ORDER BY tasks.due_date ASC, tasks.created_at DESC
         `;
 
     }
     else {
 
         sql += `
-            ORDER BY created_at DESC
+            ORDER BY tasks.created_at DESC
         `;
 
     }
-
-
 
     return await all(
         db,
@@ -169,56 +128,41 @@ export async function getTasks(filters = {}) {
 
 }
 
-
-
-
-
 /**
  * GET TASK BY ID
  */
-export async function getTaskById(id) {
-
+export async function getTaskById(id, userId) {
 
     const db = getDatabase();
 
-
-
     const sql = `
-
         SELECT
-
             tasks.*,
-
             plans.title AS plan_title
-
 
         FROM tasks
 
-
         JOIN plans
-
         ON tasks.plan_id = plans.id
 
-
-        WHERE tasks.id = ?
-
-        AND tasks.deleted_at IS NULL
-
+        WHERE
+            tasks.id = ?
+        AND
+            plans.user_id = ?
+        AND
+            tasks.deleted_at IS NULL
     `;
-
-
 
     return await get(
         db,
         sql,
-        [id]
+        [
+            id,
+            userId
+        ]
     );
 
 }
-
-
-
-
 
 /**
  * UPDATE TASK
@@ -228,13 +172,9 @@ export async function updateTask(
     data
 ) {
 
-
     const db = getDatabase();
 
-
-
     const sql = `
-
         UPDATE tasks
 
         SET
@@ -255,14 +195,10 @@ export async function updateTask(
 
             updated_at = datetime('now')
 
-
         WHERE id = ?
 
         AND deleted_at IS NULL
-
     `;
-
-
 
     const result = await run(
         db,
@@ -279,15 +215,9 @@ export async function updateTask(
         ]
     );
 
-
-
     return result.changes;
 
 }
-
-
-
-
 
 /**
  * DELETE TASK
@@ -295,13 +225,9 @@ export async function updateTask(
  */
 export async function deleteTask(id) {
 
-
     const db = getDatabase();
 
-
-
     const sql = `
-
         UPDATE tasks
 
         SET
@@ -310,22 +236,18 @@ export async function deleteTask(id) {
 
             updated_at = datetime('now')
 
-
         WHERE id = ?
 
         AND deleted_at IS NULL
-
     `;
-
-
 
     const result = await run(
         db,
         sql,
-        [id]
+        [
+            id
+        ]
     );
-
-
 
     return result.changes;
 

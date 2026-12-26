@@ -3,6 +3,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+console.log("SESSION_SECRET =", process.env.SESSION_SECRET);
 import app from "./app.js";
 import connectDatabase from "./config/database.js";
 

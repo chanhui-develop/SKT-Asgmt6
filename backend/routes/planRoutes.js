@@ -8,10 +8,14 @@ import {
     deletePlan
 } from "../controllers/planController.js";
 
+import { authMiddleware } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-
+/**
+ * 모든 Plan API는 로그인 필요
+ */
+router.use(authMiddleware);
 
 /**
  * POST /api/plans
@@ -22,8 +26,6 @@ router.post(
     createPlan
 );
 
-
-
 /**
  * GET /api/plans
  * Plan 전체 조회
@@ -32,8 +34,6 @@ router.get(
     "/",
     getPlans
 );
-
-
 
 /**
  * GET /api/plans/:id
