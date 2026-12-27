@@ -1,7 +1,7 @@
 import { getPlans } from "../models/planModel.js";
 import { getTasks } from "../models/taskModel.js";
 import { getExecutionsByTaskId } from "../models/executionModel.js";
-import { getReflectionByPlanId } from "../models/reflectionModel.js";
+import { getReflectionsByPlanId } from "../models/reflectionModel.js";
 
 
 /**
@@ -47,7 +47,7 @@ export async function createExportData() {
 
 
         const reflection =
-            await getReflectionByPlanId(plan.id);
+            await getReflectionsByPlanId(plan.id);
 
 
 

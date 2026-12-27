@@ -10,7 +10,20 @@ import {
     verifyPlanOwner
 } from "./authorizationService.js";
 
+import {
+    getTasksByPlanId,
+    deleteTask
+} from "../models/taskModel.js";
 
+import {
+    getExecutionsByTaskId,
+    deleteExecution
+} from "../models/executionModel.js";
+
+import {
+    getReflectionsByPlanId,
+    deleteReflection
+} from "../models/reflectionModel.js";
 /**
  * CREATE PLAN
  */
@@ -205,6 +218,9 @@ export async function updatePlanService(
 /**
  * DELETE PLAN
  */
+/**
+ * DELETE PLAN
+ */
 export async function deletePlanService(
     id,
     userId
@@ -222,6 +238,49 @@ export async function deletePlanService(
         id,
         userId
     );
+
+    /**
+     * Cascade Delete
+     * Plan -> Reflections
+     */
+    const reflections =
+        await getReflectionsByPlanId(id);
+
+    for (const reflection of reflections) {
+
+        await deleteReflection(
+            reflection.id
+        );
+
+    }
+
+    /**
+     * Cascade Delete
+     * Plan -> Tasks -> Executions
+     */
+    const tasks =
+        await getTasksByPlanId(id);
+
+    for (const task of tasks) {
+
+        const executions =
+            await getExecutionsByTaskId(
+                task.id
+            );
+
+        for (const execution of executions) {
+
+            await deleteExecution(
+                execution.id
+            );
+
+        }
+
+        await deleteTask(
+            task.id
+        );
+
+    }
 
     return await deletePlan(
         id,

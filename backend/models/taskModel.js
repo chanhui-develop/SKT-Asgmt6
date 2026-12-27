@@ -252,3 +252,34 @@ export async function deleteTask(id) {
     return result.changes;
 
 }
+
+/**
+ * GET TASKS BY PLAN ID
+ */
+export async function getTasksByPlanId(
+    planId
+) {
+
+    const db = getDatabase();
+
+    const sql = `
+        SELECT *
+
+        FROM tasks
+
+        WHERE plan_id = ?
+
+        AND deleted_at IS NULL
+
+        ORDER BY created_at DESC
+    `;
+
+    return await all(
+        db,
+        sql,
+        [
+            planId
+        ]
+    );
+
+}

@@ -245,26 +245,26 @@ export async function deleteReflection(
 /**
  * GET REFLECTION BY PLAN ID
  */
-export async function getReflectionByPlanId(
+/**
+ * GET REFLECTIONS BY PLAN ID
+ */
+export async function getReflectionsByPlanId(
     planId
 ) {
 
     const db = getDatabase();
-
 
     const sql = `
         SELECT *
 
         FROM reflections
 
-
         WHERE plan_id = ?
 
         AND deleted_at IS NULL
     `;
 
-
-    return await get(
+    return await all(
         db,
         sql,
         [

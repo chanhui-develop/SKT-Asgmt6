@@ -4,6 +4,47 @@ const BASE_URL =
     "http://localhost:3000/api";
 
 
+
+/**
+ * 공통 Error Handler
+ */
+function handleError(status) {
+
+    if (status === 401) {
+
+        throw new Error(
+            "로그인이 필요합니다."
+        );
+
+    }
+
+
+    if (status === 403) {
+
+        throw new Error(
+            "접근 권한이 없습니다."
+        );
+
+    }
+
+
+    if (status >= 500) {
+
+        throw new Error(
+            "서버 오류가 발생했습니다."
+        );
+
+    }
+
+
+    throw new Error(
+        `요청 오류: ${status}`
+    );
+
+}
+
+
+
 /**
  * GET Request
  */
@@ -20,8 +61,8 @@ export async function apiGet(url) {
 
     if (!response.ok) {
 
-        throw new Error(
-            `GET Error: ${response.status}`
+        handleError(
+            response.status
         );
 
     }
@@ -66,11 +107,10 @@ export async function apiPost(
         );
 
 
-
     if (!response.ok) {
 
-        throw new Error(
-            `POST Error: ${response.status}`
+        handleError(
+            response.status
         );
 
     }
@@ -115,11 +155,10 @@ export async function apiPut(
         );
 
 
-
     if (!response.ok) {
 
-        throw new Error(
-            `PUT Error: ${response.status}`
+        handleError(
+            response.status
         );
 
     }
@@ -153,11 +192,10 @@ export async function apiDelete(
         );
 
 
-
     if (!response.ok) {
 
-        throw new Error(
-            `DELETE Error: ${response.status}`
+        handleError(
+            response.status
         );
 
     }

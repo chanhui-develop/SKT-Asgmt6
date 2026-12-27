@@ -12,7 +12,10 @@ import {
     verifyTaskOwner
 } from "./authorizationService.js";
 
-
+import {
+    getExecutionsByTaskId,
+    deleteExecution
+} from "../models/executionModel.js";
 /**
  * ======================================================
  * CREATE TASK
@@ -167,6 +170,21 @@ export async function deleteTaskService(
         id,
         userId
     );
+
+    /**
+     * Cascade Delete
+     * Task → Executions
+     */
+    const executions =
+        await getExecutionsByTaskId(id);
+
+    for (const execution of executions) {
+
+        await deleteExecution(
+            execution.id
+        );
+
+    }
 
     return await deleteTask(id);
 
