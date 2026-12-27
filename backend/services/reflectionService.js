@@ -1,13 +1,15 @@
 import {
     createReflection,
     getReflections,
-    getReflectionById,
     updateReflection,
     deleteReflection,
     getReflectionSummary
 } from "../models/reflectionModel.js";
 
-import { getPlanById } from "../models/planModel.js";
+import {
+    verifyPlanOwner,
+    verifyReflectionOwner
+} from "./authorizationService.js";
 
 
 /**
@@ -18,21 +20,10 @@ export async function createReflectionService(
     userId
 ) {
 
-    const plan =
-        await getPlanById(
-            data.plan_id,
-            userId
-        );
-
-
-    if (!plan) {
-
-        throw new Error(
-            "Plan not found."
-        );
-
-    }
-
+    await verifyPlanOwner(
+        data.plan_id,
+        userId
+    );
 
     if (
         data.achievement_rate == null ||
@@ -46,16 +37,15 @@ export async function createReflectionService(
 
     }
 
-
     return await createReflection({
 
-        plan_id:data.plan_id,
+        plan_id: data.plan_id,
 
-        achievement_rate:data.achievement_rate,
+        achievement_rate: data.achievement_rate,
 
-        reflection:data.reflection || "",
+        reflection: data.reflection || "",
 
-        improvement:data.improvement || ""
+        improvement: data.improvement || ""
 
     });
 
@@ -86,24 +76,10 @@ export async function getReflectionByIdService(
     userId
 ) {
 
-
-    const reflection =
-        await getReflectionById(
-            id,
-            userId
-        );
-
-
-    if(!reflection){
-
-        throw new Error(
-            "Reflection not found."
-        );
-
-    }
-
-
-    return reflection;
+    return await verifyReflectionOwner(
+        id,
+        userId
+    );
 
 }
 
@@ -116,38 +92,26 @@ export async function updateReflectionService(
     id,
     data,
     userId
-){
+) {
 
-    const reflection =
-        await getReflectionById(
-            id,
-            userId
-        );
+    await verifyReflectionOwner(
+        id,
+        userId
+    );
 
-
-    if(!reflection){
-
-        throw new Error(
-            "Reflection not found."
-        );
-
-    }
-
-
-    if(
+    if (
         data.achievement_rate !== undefined &&
         (
             data.achievement_rate < 0 ||
             data.achievement_rate > 100
         )
-    ){
+    ) {
 
         throw new Error(
             "achievement_rate must be between 0 and 100."
         );
 
     }
-
 
     return await updateReflection(
         id,
@@ -165,23 +129,12 @@ export async function updateReflectionService(
 export async function deleteReflectionService(
     id,
     userId
-){
+) {
 
-    const reflection =
-        await getReflectionById(
-            id,
-            userId
-        );
-
-
-    if(!reflection){
-
-        throw new Error(
-            "Reflection not found."
-        );
-
-    }
-
+    await verifyReflectionOwner(
+        id,
+        userId
+    );
 
     return await deleteReflection(
         id,
@@ -198,9 +151,9 @@ export async function deleteReflectionService(
 export async function getReflectionSummaryService(
     planId,
     userId
-){
+) {
 
-    if(!planId){
+    if (!planId) {
 
         throw new Error(
             "plan_id is required."
@@ -208,22 +161,10 @@ export async function getReflectionSummaryService(
 
     }
 
-
-    const plan =
-        await getPlanById(
-            planId,
-            userId
-        );
-
-
-    if(!plan){
-
-        throw new Error(
-            "Plan not found."
-        );
-
-    }
-
+    await verifyPlanOwner(
+        planId,
+        userId
+    );
 
     return await getReflectionSummary(
         planId

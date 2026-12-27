@@ -1,13 +1,19 @@
 import {
     createPlan,
-    getPlanById,
     getPlans,
     updatePlan,
     deletePlan,
     createPlanHistory
 } from "../models/planModel.js";
 
+import {
+    verifyPlanOwner
+} from "./authorizationService.js";
 
+
+/**
+ * CREATE PLAN
+ */
 export async function createPlanService(userId, planData) {
 
     const {
@@ -21,7 +27,6 @@ export async function createPlanService(userId, planData) {
         priority
     } = planData;
 
-
     if (!title || title.trim().length === 0) {
 
         throw new Error(
@@ -29,7 +34,6 @@ export async function createPlanService(userId, planData) {
         );
 
     }
-
 
     if (!planned_date) {
 
@@ -39,10 +43,9 @@ export async function createPlanService(userId, planData) {
 
     }
 
-
     if (
         priority !== undefined &&
-        ![1,2,3].includes(Number(priority))
+        ![1, 2, 3].includes(Number(priority))
     ) {
 
         throw new Error(
@@ -50,7 +53,6 @@ export async function createPlanService(userId, planData) {
         );
 
     }
-
 
     const normalizedData = {
 
@@ -78,13 +80,17 @@ export async function createPlanService(userId, planData) {
 
     };
 
-
-    return await createPlan(userId, normalizedData);
+    return await createPlan(
+        userId,
+        normalizedData
+    );
 
 }
 
 
-
+/**
+ * GET PLANS
+ */
 export async function getPlansService(userId) {
 
     return await getPlans(userId);
@@ -92,8 +98,13 @@ export async function getPlansService(userId) {
 }
 
 
-
-export async function getPlanByIdService(id, userId) {
+/**
+ * GET PLAN BY ID
+ */
+export async function getPlanByIdService(
+    id,
+    userId
+) {
 
     if (!id) {
 
@@ -103,17 +114,22 @@ export async function getPlanByIdService(id, userId) {
 
     }
 
-
-    return await getPlanById(id, userId);
+    return await verifyPlanOwner(
+        id,
+        userId
+    );
 
 }
 
 
-
 /**
- *
+ * UPDATE PLAN
  */
-export async function updatePlanService(id, userId, planData) {
+export async function updatePlanService(
+    id,
+    userId,
+    planData
+) {
 
     if (!id) {
 
@@ -123,19 +139,11 @@ export async function updatePlanService(id, userId, planData) {
 
     }
 
-
     const existingPlan =
-        await getPlanById(id, userId);
-
-
-    if (!existingPlan) {
-
-        throw new Error(
-            "Plan not found."
+        await verifyPlanOwner(
+            id,
+            userId
         );
-
-    }
-
 
     const updatedData = {
 
@@ -143,21 +151,17 @@ export async function updatePlanService(id, userId, planData) {
             planData.title ??
             existingPlan.title,
 
-
         description:
             planData.description ??
             existingPlan.description,
-
 
         planned_date:
             planData.planned_date ??
             existingPlan.planned_date,
 
-
         planned_time:
             planData.planned_time ??
             existingPlan.planned_time,
-
 
         category:
             planData.category ??
@@ -170,7 +174,6 @@ export async function updatePlanService(id, userId, planData) {
         estimated_time:
             planData.estimated_time ??
             existingPlan.estimated_time,
-
 
         priority:
             planData.priority ??
@@ -199,11 +202,13 @@ export async function updatePlanService(id, userId, planData) {
 }
 
 
-
 /**
- * Plan 삭제 Service
+ * DELETE PLAN
  */
-export async function deletePlanService(id, userId) {
+export async function deletePlanService(
+    id,
+    userId
+) {
 
     if (!id) {
 
@@ -213,20 +218,14 @@ export async function deletePlanService(id, userId) {
 
     }
 
+    await verifyPlanOwner(
+        id,
+        userId
+    );
 
-    const existingPlan =
-        await getPlanById(id, userId);
-
-
-    if (!existingPlan) {
-
-        throw new Error(
-            "Plan not found."
-        );
-
-    }
-
-
-    return await deletePlan(id, userId);
+    return await deletePlan(
+        id,
+        userId
+    );
 
 }

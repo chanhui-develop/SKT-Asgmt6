@@ -1,68 +1,14 @@
 import {
     createExecution,
     getExecutions,
-    getExecutionById,
     updateExecution,
     deleteExecution
 } from "../models/executionModel.js";
 
-
-import { getTaskById } from "../models/taskModel.js";
-import { getPlanById } from "../models/planModel.js";
-
-
-
-/**
- * Execution 소유권 검증
- *
- * Execution
- *      |
- *      task_id
- *      |
- *      Task
- *      |
- *      plan_id
- *      |
- *      Plan
- *      |
- *      user_id
- *
- * 현재 로그인 사용자와 비교
- */
-async function checkExecutionOwner(
-    execution,
-    userId
-) {
-
-    const task = await getTaskById(
-        execution.task_id,
-        userId
-    );
-
-
-    if (!task) {
-        throw new Error("Task not found.");
-    }
-
-
-    const plan = await getPlanById(
-        task.plan_id,
-        userId
-    );
-
-
-    if (!plan) {
-        throw new Error("Plan not found.");
-    }
-
-
-    if (plan.user_id !== userId) {
-        throw new Error("Forbidden.");
-    }
-
-}
-
-
+import {
+    verifyTaskOwner,
+    verifyExecutionOwner
+} from "./authorizationService.js";
 
 
 /**
@@ -73,52 +19,29 @@ export async function createExecutionService(
     userId
 ) {
 
-    const task = await getTaskById(
+    await verifyTaskOwner(
         data.task_id,
         userId
     );
-
-
-    if (!task) {
-        throw new Error("Task not found.");
-    }
-
-
-    const plan = await getPlanById(
-        task.plan_id,
-        userId
-    );
-
-
-    if (!plan) {
-        throw new Error("Plan not found.");
-    }
-
-
-    // 다른 사용자의 Task에 Execution 생성 방지
-    if (plan.user_id !== userId) {
-        throw new Error("Forbidden.");
-    }
-
-
 
     if (
         data.executed_time == null ||
         data.executed_time < 0
     ) {
+
         throw new Error(
             "executed_time must be greater than or equal to 0."
         );
+
     }
 
-
     if (!data.idempotency_key) {
+
         throw new Error(
             "idempotency_key is required."
         );
+
     }
-
-
 
     return await createExecution({
 
@@ -141,8 +64,6 @@ export async function createExecutionService(
 }
 
 
-
-
 /**
  * GET EXECUTIONS
  */
@@ -159,8 +80,6 @@ export async function getExecutionsService(
 }
 
 
-
-
 /**
  * GET EXECUTION BY ID
  */
@@ -169,33 +88,12 @@ export async function getExecutionByIdService(
     userId
 ) {
 
-    const execution =
-        await getExecutionById(id);
-
-
-
-    if (!execution) {
-
-        throw new Error(
-            "Execution not found."
-        );
-
-    }
-
-
-
-    await checkExecutionOwner(
-        execution,
+    return await verifyExecutionOwner(
+        id,
         userId
     );
 
-
-
-    return execution;
-
 }
-
-
 
 
 /**
@@ -207,28 +105,10 @@ export async function updateExecutionService(
     userId
 ) {
 
-
-    const execution =
-        await getExecutionById(id);
-
-
-
-    if (!execution) {
-
-        throw new Error(
-            "Execution not found."
-        );
-
-    }
-
-
-
-    await checkExecutionOwner(
-        execution,
+    await verifyExecutionOwner(
+        id,
         userId
     );
-
-
 
     if (
         data.executed_time !== undefined &&
@@ -241,16 +121,12 @@ export async function updateExecutionService(
 
     }
 
-
-
     return await updateExecution(
         id,
         data
     );
 
 }
-
-
 
 
 /**
@@ -261,28 +137,10 @@ export async function deleteExecutionService(
     userId
 ) {
 
-
-    const execution =
-        await getExecutionById(id);
-
-
-
-    if (!execution) {
-
-        throw new Error(
-            "Execution not found."
-        );
-
-    }
-
-
-
-    await checkExecutionOwner(
-        execution,
+    await verifyExecutionOwner(
+        id,
         userId
     );
-
-
 
     return await deleteExecution(id);
 

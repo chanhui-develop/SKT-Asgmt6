@@ -3,15 +3,14 @@
 import {
     createTask,
     getTasks,
-    getTaskById,
     updateTask,
     deleteTask
 } from "../models/taskModel.js";
 
 import {
-    getPlanById
-} from "../models/planModel.js";
-
+    verifyPlanOwner,
+    verifyTaskOwner
+} from "./authorizationService.js";
 
 
 /**
@@ -52,19 +51,10 @@ export async function createTaskService(userId, data) {
     /**
      * Plan 존재 여부 + 사용자 소유 확인
      */
-    const plan =
-        await getPlanById(
-            data.plan_id,
-            userId
-        );
-
-    if (!plan) {
-
-        throw new Error(
-            "Parent Plan not found."
-        );
-
-    }
+    await verifyPlanOwner(
+        data.plan_id,
+        userId
+    );
 
     validatePriority(
         data.priority
@@ -108,21 +98,10 @@ export async function getTaskByIdService(
     userId
 ) {
 
-    const task =
-        await getTaskById(
-            id,
-            userId
-        );
-
-    if (!task) {
-
-        throw new Error(
-            "Task not found."
-        );
-
-    }
-
-    return task;
+    return await verifyTaskOwner(
+        id,
+        userId
+    );
 
 }
 
@@ -140,19 +119,10 @@ export async function updateTaskService(
     data
 ) {
 
-    const task =
-        await getTaskById(
-            id,
-            userId
-        );
-
-    if (!task) {
-
-        throw new Error(
-            "Task not found."
-        );
-
-    }
+    await verifyTaskOwner(
+        id,
+        userId
+    );
 
     validatePriority(
         data.priority
@@ -173,13 +143,10 @@ export async function updateTaskService(
 
     }
 
-    const result =
-        await updateTask(
-            id,
-            data
-        );
-
-    return result;
+    return await updateTask(
+        id,
+        data
+    );
 
 }
 
@@ -196,19 +163,10 @@ export async function deleteTaskService(
     userId
 ) {
 
-    const task =
-        await getTaskById(
-            id,
-            userId
-        );
-
-    if (!task) {
-
-        throw new Error(
-            "Task not found."
-        );
-
-    }
+    await verifyTaskOwner(
+        id,
+        userId
+    );
 
     return await deleteTask(id);
 
