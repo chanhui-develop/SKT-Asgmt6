@@ -1,9 +1,7 @@
 // frontend/js/api.js
 
-
 const BASE_URL =
     "http://localhost:3000/api";
-
 
 
 /**
@@ -11,10 +9,12 @@ const BASE_URL =
  */
 export async function apiGet(url) {
 
-
     const response =
         await fetch(
-            BASE_URL + url
+            BASE_URL + url,
+            {
+                credentials: "include"
+            }
         );
 
 
@@ -43,13 +43,14 @@ export async function apiPost(
     data
 ) {
 
-
     const response =
         await fetch(
             BASE_URL + url,
             {
 
                 method: "POST",
+
+                credentials: "include",
 
                 headers: {
 
@@ -91,13 +92,14 @@ export async function apiPut(
     data
 ) {
 
-
     const response =
         await fetch(
             BASE_URL + url,
             {
 
                 method: "PUT",
+
+                credentials: "include",
 
                 headers: {
 
@@ -138,13 +140,14 @@ export async function apiDelete(
     url
 ) {
 
-
     const response =
         await fetch(
             BASE_URL + url,
             {
 
-                method:"DELETE"
+                method: "DELETE",
+
+                credentials: "include"
 
             }
         );

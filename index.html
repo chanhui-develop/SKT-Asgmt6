@@ -13,346 +13,552 @@
 
 </head>
 
+
 <body>
+
+
+<!-- ========================= -->
+<!-- Login -->
+<!-- ========================= -->
+
+<div id="login-container">
+
+    <h1>PDS Login</h1>
+
+
+    <form id="login-form">
+
+
+        <input
+            id="username"
+            type="text"
+            placeholder="아이디"
+            required
+        >
+
+
+        <input
+            id="password"
+            type="password"
+            placeholder="비밀번호"
+            required
+        >
+
+
+        <button type="submit">
+            로그인
+        </button>
+
+
+    </form>
+
+
+    <p id="login-error"></p>
+
+
+</div>
+
+
+
+
+<!-- ========================= -->
+<!-- Dashboard -->
+<!-- ========================= -->
+
+
+<div id="dashboard" style="display:none;">
+
+
 
 <header>
 
+
     <h1>PDS Dashboard</h1>
+
 
     <button id="export-btn">
         데이터 내보내기
     </button>
 
+
+    <button id="logout-btn">
+        로그아웃
+    </button>
+
+
     <p class="warning">
+
         지금은 로그인이 없어 링크를 아는 사람은 누구나 볼 수 있습니다.
         남이 봐도 괜찮은 내용만 입력하세요.
+
     </p>
+
 
 </header>
 
+
+
+
+
 <main>
+
+
+
+
 
 <!-- ========================= -->
 <!-- Plan -->
 <!-- ========================= -->
 
+
 <section id="plan-section">
 
-    <h2>Plan</h2>
 
-    <form id="plan-form">
+<h2>Plan</h2>
 
-        <input
-            id="plan-title"
-            type="text"
-            placeholder="계획 제목"
-            required
-        >
 
-        <textarea
-            id="plan-description"
-            placeholder="계획 설명"
-        ></textarea>
 
-        <label>계획 날짜</label>
+<form id="plan-form">
 
-        <input
-            id="plan-date"
-            type="date"
-        >
 
-        <input
-            id="plan-planned-time"
-            type="number"
-            placeholder="계획 시간(분)"
-        >
 
-        <input
-            id="plan-estimated-time"
-            type="number"
-            placeholder="예상 시간(분)"
-        >
+<input
+id="plan-title"
+type="text"
+placeholder="계획 제목"
+required
+>
 
-        <input
-            id="plan-category"
-            type="text"
-            placeholder="카테고리"
-        >
 
-        <input
-            id="plan-success"
-            type="text"
-            placeholder="성공 기준"
-        >
 
-        <select id="plan-priority">
+<textarea
+id="plan-description"
+placeholder="계획 설명"
+></textarea>
 
-            <option value="1">높음</option>
 
-            <option value="2" selected>보통</option>
 
-            <option value="3">낮음</option>
+<label>
+계획 날짜
+</label>
 
-        </select>
 
-        <button type="submit">
+<input
+id="plan-date"
+type="date"
+>
 
-            계획 등록
 
-        </button>
 
-    </form>
+<input
+id="plan-planned-time"
+type="number"
+placeholder="계획 시간(분)"
+>
 
-    <div id="plan-list"></div>
+
+
+<input
+id="plan-estimated-time"
+type="number"
+placeholder="예상 시간(분)"
+>
+
+
+
+<input
+id="plan-category"
+type="text"
+placeholder="카테고리"
+>
+
+
+
+<input
+id="plan-success"
+type="text"
+placeholder="성공 기준"
+>
+
+
+
+<select id="plan-priority">
+
+
+<option value="1">
+높음
+</option>
+
+
+<option value="2" selected>
+보통
+</option>
+
+
+<option value="3">
+낮음
+</option>
+
+
+</select>
+
+
+
+<button type="submit">
+계획 등록
+</button>
+
+
+
+</form>
+
+
+
+<div id="plan-list"></div>
+
+
 
 </section>
 
+
+
+
+
 <hr>
 
-    <!-- ========================= -->
-    <!-- Task -->
-    <!-- ========================= -->
 
-    <section id="task-section">
 
-        <h2>Task</h2>
 
-        <form id="task-form">
 
-            <select id="task-plan">
+<!-- ========================= -->
+<!-- Task -->
+<!-- ========================= -->
 
-                <option value="">
-                    계획 선택
-                </option>
 
-            </select>
+<section id="task-section">
 
-            <input
-                id="task-title"
-                type="text"
-                placeholder="할 일 제목"
-                required
-            >
 
-            <textarea
-                id="task-description"
-                placeholder="할 일 설명"
-            ></textarea>
+<h2>Task</h2>
 
-            <label>마감일</label>
 
-            <input
-                id="task-deadline"
-                type="date"
-            >
 
-            <select id="task-priority">
+<form id="task-form">
 
-                <option value="1">
-                    높음
-                </option>
 
-                <option value="2" selected>
-                    보통
-                </option>
+<select id="task-plan">
 
-                <option value="3">
-                    낮음
-                </option>
 
-            </select>
+<option value="">
+계획 선택
+</option>
 
-            <select id="task-status">
 
-                <option value="TODO" selected>
-                    할 일
-                </option>
+</select>
 
-                <option value="IN_PROGRESS">
-                    진행 중
-                </option>
 
-                <option value="DONE">
-                    완료
-                </option>
 
-            </select>
-            <input
-                id="task-tag"
-                type="text"
-                placeholder="태그"
-            >
 
-            <input
-                id="task-estimated-time"
-                type="number"
-                placeholder="예상 시간(분)"
-            >
+<input
+id="task-title"
+type="text"
+placeholder="할 일 제목"
+required
+>
 
-            <button type="submit">
-                할 일 등록
-            </button>
 
-        </form>
 
-        <div class="task-toolbar">
 
-            <input
-                id="task-search"
-                type="text"
-                placeholder="검색"
-            >
+<textarea
+id="task-description"
+placeholder="할 일 설명"
+></textarea>
 
-            <select id="task-filter">
 
-                <option value="all">
-                    전체
-                </option>
 
-                <option value="progress">
-                    진행 중
-                </option>
 
-                <option value="completed">
-                    완료
-                </option>
+<input
+id="task-deadline"
+type="date"
+>
 
-            </select>
 
-            <select id="task-sort">
 
-                <option value="deadline">
-                    마감일
-                </option>
 
-                <option value="priority">
-                    우선순위
-                </option>
+<input
+id="task-tag"
+type="text"
+placeholder="태그"
+>
 
-            </select>
 
-        </div>
 
-        <div id="task-list"></div>
 
-    </section>
+<input
+id="task-estimated-time"
+type="number"
+placeholder="예상 시간(분)"
+>
 
-    <hr>
 
-    <!-- ========================= -->
-    <!-- Execution -->
-    <!-- ========================= -->
 
-    <section id="execution-section">
 
-        <h2>Execution</h2>
+<select id="task-priority">
 
-        <form id="execution-form">
 
-            <select id="execution-task">
+<option value="1">
+높음
+</option>
 
-                <option value="">
-                    Task 선택
-                </option>
 
-            </select>
+<option value="2" selected>
+보통
+</option>
 
-            <label>시작 시각</label>
 
-            <input
-                id="execution-start"
-                type="datetime-local"
-            >
+<option value="3">
+낮음
+</option>
 
-            <label>종료 시각</label>
 
-            <input
-                id="execution-end"
-                type="datetime-local"
-            >
+</select>
 
-            <input
-                id="execution-duration"
-                type="number"
-                placeholder="실제 소요 시간(분)"
-            >
 
-            <input
-                id="execution-blocker"
-                type="text"
-                placeholder="막힘 사유"
-            >
 
-            <button type="submit">
-                실행 기록 저장
-            </button>
 
-        </form>
+<select id="task-status">
 
-        <div id="execution-list"></div>
 
-    </section>
+<option value="TODO">
+예정
+</option>
 
-    <hr>
 
-    <!-- ========================= -->
-    <!-- Reflection -->
-    <!-- ========================= -->
+<option value="IN_PROGRESS">
+진행중
+</option>
 
-    <section id="reflection-section">
 
-        <h2>Reflection</h2>
+<option value="DONE">
+완료
+</option>
 
-        <form id="reflection-form">
 
+</select>
 
-        <select id="reflection-plan-id">
 
-            <option value="">
-                Plan 선택
-            </option>
 
-        </select>
 
+<button type="submit">
+Task 등록
+</button>
 
-        <input
-            id="reflection-rate"
-            type="number"
-            min="0"
-            max="100"
-            placeholder="달성률 (%)"
-        />
 
 
-        <textarea
-            id="reflection-text"
-            placeholder="회고 내용을 작성하세요."
-        ></textarea>
+</form>
 
 
-        <textarea
-            id="reflection-improvement"
-            placeholder="다음 계획에 반영할 개선점을 작성하세요."
-        ></textarea>
 
 
-        <button type="submit">
+<div id="task-list"></div>
 
-            회고 저장
 
-        </button>
 
+</section>
 
-        </form>
 
-        <div id="reflection-summary"></div>
 
-    </section>
+
+
+<hr>
+
+
+
+
+
+<!-- ========================= -->
+<!-- Execution -->
+<!-- ========================= -->
+
+
+<section id="execution-section">
+
+
+<h2>Execution</h2>
+
+
+
+<form id="execution-form">
+
+
+<select id="execution-task">
+
+
+<option value="">
+Task 선택
+</option>
+
+
+</select>
+
+
+
+
+<label>
+시작 시간
+</label>
+
+
+<input
+id="execution-start"
+type="datetime-local"
+>
+
+
+
+
+<label>
+종료 시간
+</label>
+
+
+<input
+id="execution-end"
+type="datetime-local"
+>
+
+
+
+
+<input
+id="execution-duration"
+type="number"
+placeholder="실행 시간(분)"
+>
+
+
+
+
+<input
+id="execution-blocker"
+type="text"
+placeholder="막힘 사유"
+>
+
+
+
+
+<button type="submit">
+Execution 등록
+</button>
+
+
+
+</form>
+
+
+
+
+<div id="execution-list"></div>
+
+
+
+</section>
+
+
+
+
+
+<hr>
+
+
+
+
+<!-- ========================= -->
+<!-- Reflection -->
+<!-- ========================= -->
+
+
+<section id="reflection-section">
+
+
+<h2>Reflection</h2>
+
+
+
+<form id="reflection-form">
+
+
+<select id="reflection-plan-id">
+
+
+<option value="">
+Plan 선택
+</option>
+
+
+</select>
+
+
+
+
+<input
+id="reflection-rate"
+type="number"
+placeholder="달성률 (%)"
+>
+
+
+
+
+<textarea
+id="reflection-text"
+placeholder="회고 내용"
+></textarea>
+
+
+
+
+<textarea
+id="reflection-improvement"
+placeholder="개선점"
+></textarea>
+
+
+
+
+<button type="submit">
+Reflection 등록
+</button>
+
+
+
+</form>
+
+
+
+
+<div id="reflection-summary"></div>
+
+
+
+</section>
+
+
+
 
 </main>
 
+
+</div>
+
+
+
+
 <script type="module" src="./js/app.js"></script>
 
+
+
 </body>
+
+
 </html>
-```

@@ -146,3 +146,37 @@ export async function logout(req, res) {
     });
 
 }
+
+/**
+ * GET /api/auth/session
+ * 현재 로그인 상태 확인
+ */
+export async function getSession(req, res) {
+
+    if (!req.session.userId) {
+
+        return res.status(401).json({
+
+            success: false,
+
+            message: "Unauthorized"
+
+        });
+
+    }
+
+    return res.status(200).json({
+
+        success: true,
+
+        message: "Session is valid.",
+
+        data: {
+
+            userId: req.session.userId
+
+        }
+
+    });
+
+}
