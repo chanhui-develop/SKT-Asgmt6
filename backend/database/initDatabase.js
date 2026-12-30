@@ -244,7 +244,7 @@ export default async function initDatabase(db) {
 
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-                plan_id INTEGER NOT NULL UNIQUE,
+                plan_id INTEGER NOT NULL,
 
                 achievement_rate INTEGER NOT NULL DEFAULT 0
                     CHECK (
@@ -273,6 +273,118 @@ export default async function initDatabase(db) {
         `);
 
         console.log("✅ reflections");
+
+        // 기존 reflections 테이블 구조 확인
+
+const reflectionTable = await new Promise(
+    (resolve, reject) => {
+
+        db.get(
+            `
+            SELECT sql
+            FROM sqlite_master
+            WHERE type = 'table'
+            AND name = 'reflections'
+            `,
+            (error, row) => {
+
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(row);
+                }
+
+            }
+        );
+
+    }
+);
+
+
+// 기존 UNIQUE 제약조건이 있는 경우에만 실행
+
+if (
+    /plan_id\s+INTEGER\s+NOT\s+NULL\s+UNIQUE/i
+        .test(reflectionTable.sql)
+) {
+
+    console.log("🔄 Migrating reflections...");
+
+
+    await run(db, `
+        CREATE TABLE reflections_new (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            plan_id INTEGER NOT NULL,
+
+            achievement_rate INTEGER NOT NULL DEFAULT 0
+                CHECK (
+                    achievement_rate >= 0
+                    AND achievement_rate <= 100
+                ),
+
+            reflection TEXT DEFAULT '',
+
+            improvement TEXT DEFAULT '',
+
+            created_at TEXT NOT NULL
+                DEFAULT (datetime('now')),
+
+            updated_at TEXT NOT NULL
+                DEFAULT (datetime('now')),
+
+            deleted_at TEXT DEFAULT NULL,
+
+            FOREIGN KEY(plan_id)
+                REFERENCES plans(id)
+                ON DELETE CASCADE
+
+        );
+    `);
+
+
+    // 기존 데이터 복사
+
+    await run(db, `
+        INSERT INTO reflections_new (
+            id,
+            plan_id,
+            achievement_rate,
+            reflection,
+            improvement,
+            created_at,
+            updated_at,
+            deleted_at
+        )
+        SELECT
+            id,
+            plan_id,
+            achievement_rate,
+            reflection,
+            improvement,
+            created_at,
+            updated_at,
+            deleted_at
+        FROM reflections;
+    `);
+
+
+    // 기존 테이블 교체
+
+    await run(db, `
+        DROP TABLE reflections;
+    `);
+
+    await run(db, `
+        ALTER TABLE reflections_new
+        RENAME TO reflections;
+    `);
+
+
+    console.log("✅ Reflections migration complete");
+
+}
 
         //--------------------------------------------------
         // plans index
@@ -348,7 +460,17 @@ export default async function initDatabase(db) {
             CREATE INDEX IF NOT EXISTS idx_reflection_plan
             ON reflections(plan_id);
         `);
+        
+        await run(db, `
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            idx_reflections_active_plan
 
+            ON reflections(plan_id)
+
+            WHERE deleted_at IS NULL;
+        `);
+
+        console.log("✅ Reflection Partial Unique Index");
         console.log("✅ Indexes Created");
 
         //--------------------------------------------------
