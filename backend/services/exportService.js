@@ -1,38 +1,59 @@
-import { getPlans } from "../models/planModel.js";
-import { getTasks } from "../models/taskModel.js";
-import { getExecutionsByTaskId } from "../models/executionModel.js";
-import { getReflectionsByPlanId } from "../models/reflectionModel.js";
+import {
+    getPlans
+} from "../models/planModel.js";
+
+import {
+    getTasksByPlanId
+} from "../models/taskModel.js";
+
+import {
+    getExecutionsByTaskId
+} from "../models/executionModel.js";
+
+import {
+    getReflectionsByPlanId
+} from "../models/reflectionModel.js";
 
 
 /**
- * 전체 데이터 Export 생성
+ * 로그인 사용자 데이터 Export
  */
-export async function createExportData() {
+export async function createExportData(userId) {
+
+    if (!userId) {
+
+        throw new Error("User ID is required.");
+
+    }
 
 
-    const plans = await getPlans();
-
+    // 로그인 사용자 소유 Plan 조회
+    const plans = await getPlans(userId);
 
     const result = [];
 
 
     for (const plan of plans) {
 
+        // 소유권 추가 확인
+        if (Number(plan.user_id) !== Number(userId)) {
 
-        const tasks = await getTasks({
-            plan_id: plan.id
-        });
+            throw new Error("Plan ownership mismatch.");
 
+        }
+
+
+        // Plan에 연결된 Task 조회
+        const tasks = await getTasksByPlanId(plan.id);
 
         const taskList = [];
 
 
         for (const task of tasks) {
 
-
+            // Task에 연결된 Execution 조회
             const executions =
                 await getExecutionsByTaskId(task.id);
-
 
             taskList.push({
 
@@ -45,10 +66,9 @@ export async function createExportData() {
         }
 
 
-
+        // Plan에 연결된 Reflection 조회
         const reflection =
             await getReflectionsByPlanId(plan.id);
-
 
 
         result.push({
@@ -64,11 +84,9 @@ export async function createExportData() {
     }
 
 
-
     return {
 
-        exported_at:
-            new Date().toISOString(),
+        exported_at: new Date().toISOString(),
 
         plans: result
 

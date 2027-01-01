@@ -33,7 +33,6 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
 
-console.log("SESSION_SECRET =", process.env.SESSION_SECRET);
 
 app.use(
     session({

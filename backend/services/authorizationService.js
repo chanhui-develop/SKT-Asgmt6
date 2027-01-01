@@ -20,9 +20,9 @@ export async function verifyPlanOwner(
 
     if (!plan) {
 
-        throw new Error(
-            "Plan not found."
-        );
+        const error = new Error("Plan not found.");
+        error.statusCode = 404;
+        throw error;
 
     }
 

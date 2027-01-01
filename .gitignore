@@ -7,3 +7,7 @@ backend/database/*.db
 
 .DS_Store
 Thumbs.db
+
+# ASGMT7 temporary test environment
+/backend-test/
+/backend/database/pds_backup_*.sqlite

@@ -148,7 +148,7 @@ export async function getPlanById(req, res) {
         );
 
 
-        return res.status(500).json({
+        return res.status(error.statusCode === 404 ? 404 : 500).json({
 
             success: false,
 
@@ -197,7 +197,7 @@ export async function updatePlan(req, res) {
         );
 
 
-        return res.status(400).json({
+        return res.status(error.statusCode === 404 ? 404 : 400).json({
 
             success: false,
 
@@ -245,7 +245,7 @@ export async function deletePlan(req, res) {
         );
 
 
-        return res.status(400).json({
+        return res.status(error.statusCode === 404 ? 404 : 400).json({
 
             success: false,
 
